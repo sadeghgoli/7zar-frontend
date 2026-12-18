@@ -5,6 +5,12 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   generateEtags: true,
+  experimental: {
+    cpus: 2,
+    workerThreads: false,
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationMinPagesPerWorker: 50,
+  },
   images: {
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
