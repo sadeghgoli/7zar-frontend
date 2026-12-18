@@ -1,0 +1,43 @@
+.top-navbar{
+  z-index: 2;
+  
+  .nav-link {
+    position: relative;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      color: #b47d27;
+    }
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 2px;
+      background-color: #b47d27;
+      transition: width 0.3s ease;
+    }
+    
+    &:hover::after,
+    &.active::after {
+      width: 100%;
+    }
+  }
+  
+  // Gold shimmer effect for special elements
+  .gold-shimmer {
+    background: linear-gradient(90deg, #b47d27, #e2c484, #b47d27);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}

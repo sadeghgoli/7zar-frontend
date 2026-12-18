@@ -1,0 +1,24 @@
+
+.buy-and-sale-tabs{
+  .react-tabs__tab-panel--selected{
+    display: flex;
+
+  }
+  .react-tabs__tab--selected{
+    &:first-child{
+      border-bottom: 2px solid $green-color;
+      color: $green-color;
+    }
+    &:nth-child(2){
+      border-bottom: 2px solid $red-color;
+      color: $red-color;
+    }
+  }
+}
+.react-tabs{
+  ul{
+    li{
+      cursor: pointer;
+    }
+  }
+}

@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'Dana';
+  font-style: normal;
+  font-weight: normal;
+  src: url('#{$font-path}/DANA/eot/dana-regular.eot');
+  src: url('#{$font-path}/DANA/eot/dana-regular.eot?#iefix') format('embedded-opentype'),  /* IE6-8 */
+  url('#{$font-path}/DANA/woff2/dana-regular.woff2') format('woff2'),  /* FF39+,Chrome36+, Opera24+*/
+  url('#{$font-path}/DANA/woff/dana-regular.woff') format('woff'),  /* FF3.6+, IE9, Chrome6+, Saf5.1+*/
+  url('#{$font-path}/DANA/ttf/dana-regular.ttf') format('ttf');
+}
+
+
+@font-face {
+  font-family: 'Dana';
+  font-style: normal;
+  font-weight: 100;
+  src: url('#{$font-path}/DANA/eot/dana-thin.eot');
+  src: url('#{$font-path}/DANA/eot/dana-thin.eot?#iefix') format('embedded-opentype'),  /* IE6-8 */
+  url('#{$font-path}/DANA/woff2/dana-thin.woff2') format('woff2'),  /* FF39+,Chrome36+, Opera24+*/
+  url('#{$font-path}/DANA/woff/dana-thin.woff') format('woff'),  /* FF3.6+, IE9, Chrome6+, Saf5.1+*/
+  url('#{$font-path}/DANA/ttf/dana-thin.ttf') format('ttf');
+}
+
+
+@font-face {
+  font-family: 'Dana';
+  font-style: normal;
+  font-weight: 300;
+  src: url('#{$font-path}/DANA/eot/dana-light.eot');
+  src: url('#{$font-path}/DANA/eot/dana-light.eot?#iefix') format('embedded-opentype'),  /* IE6-8 */
+  url('#{$font-path}/DANA/woff2/dana-light.woff2') format('woff2'),  /* FF39+,Chrome36+, Opera24+*/
+  url('#{$font-path}/DANA/woff/dana-light.woff') format('woff'),  /* FF3.6+, IE9, Chrome6+, Saf5.1+*/
+  url('#{$font-path}/DANA/ttf/dana-light.ttf') format('ttf');
+}
+
+@font-face {
+  font-family: 'Dana';
+  font-style: normal;
+  font-weight: 700;
+  src: url('#{$font-path}/DANA/eot/dana-bold.eot');
+  src: url('#{$font-path}/DANA/eot/dana-bold.eot?#iefix') format('embedded-opentype'),  /* IE6-8 */
+  url('#{$font-path}/DANA/woff2/dana-bold.woff2') format('woff2'),  /* FF39+,Chrome36+, Opera24+*/
+  url('#{$font-path}/DANA/woff/dana-bold.woff') format('woff'),  /* FF3.6+, IE9, Chrome6+, Saf5.1+*/
+  url('#{$font-path}/DANA/ttf/dana-bold.ttf') format('ttf');
+}
+
+@font-face {
+  font-family: 'Dana';
+  font-style: normal;
+  font-weight: 900;
+  src: url('#{$font-path}/DANA/eot/dana-black.eot');
+  src: url('#{$font-path}/DANA/eot/dana-black.eot?#iefix') format('embedded-opentype'),  /* IE6-8 */
+  url('#{$font-path}/DANA/woff2/dana-black.woff2') format('woff2'),  /* FF39+,Chrome36+, Opera24+*/
+  url('#{$font-path}/DANA/woff/dana-black.woff') format('woff'),  /* FF3.6+, IE9, Chrome6+, Saf5.1+*/
+  url('#{$font-path}/DANA/ttf/dana-black.ttf') format('ttf');
+}
+

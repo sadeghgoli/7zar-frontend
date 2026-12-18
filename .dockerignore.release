@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+.env
+.env.*
+coverage
+*.log
+.idea
+.vscode
+README.md
+Dockerfile
+Dockerfile.vps-build
