@@ -23,7 +23,8 @@
     "react-pro-sidebar": "^1.1.0",
     "react-responsive": "^10.0.1",
     "react-tabs": "^6.1.1",
-    "sass": "^1.104.1"
+    "sass": "^1.104.1",
+    "three": "^0.128.0"
   },
   "devDependencies": {
     "postcss": "^8",

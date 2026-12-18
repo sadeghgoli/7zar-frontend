@@ -1,10 +1,16 @@
 node_modules
 .next
+out
+build
+coverage
 .git
+.gitignore
 .env
 .env.*
-coverage
 *.log
 .idea
 .vscode
+docker-compose*.yml
+Dockerfile*
+.dockerignore*
 README.md

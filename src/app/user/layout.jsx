@@ -22,17 +22,17 @@ export default function UserLayout({ children }) {
 	}, [isMobileSidebarOpen]);
 
 	return (
-		<div className="bg-slate-50 min-h-screen">
-			{/* TopNavigation is outside the main content and has higher z-index */}
-			<div className="sticky top-0 z-50">
-				<TopNavigationProvider />
-			</div>
-			
+		<div className="sz-user min-h-screen">
+			{/* TopNavigation is fixed, outside the main content */}
+			<TopNavigationProvider />
+
 			{/* Mobile sidebar toggle button */}
 			<div className="lg:hidden fixed bottom-6 right-6 z-40">
-				<button 
+				<button
+					type="button"
 					onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
-					className="sidebar-toggle bg-[#b47d27] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg"
+					aria-label={isMobileSidebarOpen ? "بستن منوی پنل" : "باز کردن منوی پنل"}
+					className="sidebar-toggle bg-[var(--accent)] text-[var(--on-accent)] w-12 h-12 rounded-full flex items-center justify-center shadow-lg"
 				>
 					{isMobileSidebarOpen ? (
 						<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -45,21 +45,21 @@ export default function UserLayout({ children }) {
 					)}
 				</button>
 			</div>
-			
+
 			{/* Main content with proper top padding to account for navbar height */}
-			<div className="pt-[140px] pb-16">
+			<div className="pt-[86px] pb-16">
 				<Container>
 					<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 						{/* Sidebar - desktop always visible, mobile conditionally visible */}
 						<div className={`sidebar-container lg:block ${isMobileSidebarOpen ? 'fixed inset-0 z-30 bg-black/50' : 'hidden'}`}>
-							<div className={`bg-white rounded-xl shadow-md overflow-hidden lg:w-auto lg:h-auto ${isMobileSidebarOpen ? 'fixed right-0 top-0 bottom-0 w-64 z-40' : ''}`}>
+							<div className={`sz-user-card rounded-2xl overflow-hidden lg:w-auto lg:h-auto ${isMobileSidebarOpen ? 'fixed right-0 top-0 bottom-0 w-64 z-40' : ''}`}>
 								<UserAside closeMobileSidebar={() => setIsMobileSidebarOpen(false)} />
 							</div>
 						</div>
-						
+
 						{/* Main content */}
-						<div className="lg:col-span-3">
-							<div className="bg-white rounded-xl shadow-md p-6">
+						<div className="lg:col-span-3 min-w-0">
+							<div className="sz-user-card rounded-2xl p-4 sm:p-6">
 								{children}
 							</div>
 						</div>

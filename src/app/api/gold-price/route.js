@@ -12,30 +12,40 @@ export async function GET() {
       return NextResponse.json({ success: false, error: "خطا در دریافت قیمت طلا" }, { status: res.status });
     }
 
-    const data = await res.json();
-    if (!data.success || !data.data) {
-      return NextResponse.json({ success: false, error: data }, { status: 500 });
+    const payload = await res.json();
+    if (!payload.success || !payload.data) {
+      return NextResponse.json({ success: false, error: payload?.message || payload }, { status: 502 });
     }
 
-    const prices = data.data;
+    const prices = payload.data;
+    const items = [
+      ...(Array.isArray(prices.gold) ? prices.gold : []),
+      ...(Array.isArray(prices.currency) ? prices.currency : []),
+      ...(Array.isArray(prices.cryptocurrency) ? prices.cryptocurrency : []),
+    ];
+    const bySymbol = new Map(items.map((item) => [item.symbol, item]));
+    const pick = (symbol) => bySymbol.get(symbol)?.price ?? null;
 
     return NextResponse.json({
       success: true,
       data: {
-        gold18: prices.Geram18,
-        gold24: prices.Geram995 || prices.Geram999,
-        mazane: prices.Mazane,
-        dollar: prices.Dollar,
-        euro: prices.Euro,
-        ons: prices.Ons,
-        tamamSeke: prices.Tamam,
-        nimSeke: prices.Nim,
-        robSeke: prices.Rob,
-        yekGerami: prices.YekGerami,
+        gold18: pick("IR_GOLD_18K"),
+        gold24: pick("IR_GOLD_24K"),
+        goldMelted: pick("IR_GOLD_MELTED"),
+        mazane: pick("IR_GOLD_MELTED"),
+        dollar: pick("USD"),
+        euro: pick("EUR"),
+        ons: pick("XAUUSD"),
+        tamamSeke: pick("IR_COIN_EMAMI"),
+        nimSeke: pick("IR_COIN_HALF"),
+        robSeke: pick("IR_COIN_QUARTER"),
+        yekGerami: pick("IR_COIN_1G"),
         persianDate: prices._persianDate,
         persianTime: prices._persianTime,
         timestamp: prices._timestamp,
-        raw: prices,
+        source: prices._source,
+        items: prices,
+        raw: prices.zarbaha || {},
       },
     });
   } catch (error) {

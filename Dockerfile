@@ -1,15 +1,22 @@
-# Next.js 15 — Coolify build on VPS via Liara npm mirror.
+# syntax=docker/dockerfile:1
+# Next.js 15 — Coolify / Docker (Dockerfile build pack).
+# NEXT_PUBLIC_* values are baked into the client bundle at build time,
+# so set them as Build Arguments (or change the defaults below) before building.
+
 FROM node:20-bookworm-slim AS builder
 WORKDIR /app
 ENV CI=true
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
-ARG NEXT_PUBLIC_API_URL=https://server.7zar.ir
-ARG NEXT_PUBLIC_SITE_URL=https://7zar.ir
-ARG NEXT_PUBLIC_SITE_NAME="ایران گلد استار"
+ARG NEXT_PUBLIC_API_URL=https://server.7zar.com
+ARG NEXT_PUBLIC_SITE_URL=https://7zar.com
+ARG NEXT_PUBLIC_SITE_NAME="سون زر"
+ARG NEXT_PUBLIC_SITE_DESCRIPTION=""
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME
+ENV NEXT_PUBLIC_SITE_DESCRIPTION=$NEXT_PUBLIC_SITE_DESCRIPTION
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \
@@ -21,10 +28,12 @@ RUN set -eux; \
     success=0; \
     for registry in \
         "https://package-mirror.liara.ir/repository/npm/" \
+        "https://registry.npmmirror.com" \
         "https://registry.npmjs.org"; \
     do \
       echo "==> npm install via ${registry}"; \
       npm config set registry "${registry}"; \
+      npm config set replace-registry-host always; \
       npm config set fetch-timeout 600000; \
       npm config set fetch-retries 10; \
       rm -rf node_modules; \
@@ -42,10 +51,13 @@ RUN NODE_ENV=production ./node_modules/.bin/next build
 FROM node:20-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+
 EXPOSE 3000
 CMD ["node", "server.js"]

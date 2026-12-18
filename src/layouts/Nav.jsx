@@ -2,8 +2,7 @@
 import Head from "next/head";
 import TopNavigationProvider from "@/components/layouts/top-navigation/TopNavigationProvider";
 import Footer from "@/components/layouts/Footer/Footer";
-import Container from "@/components/elements/container/Container";
-import {usePathname} from "next/navigation";
+import { usePathname } from "next/navigation";
 
 const siteTitle = process.env.NEXT_PUBLIC_SITE_NAME;
 const siteDescription = process.env.NEXT_PUBLIC_SITE_DESCRIPTION;
@@ -12,13 +11,13 @@ const Layout = ({
                     title = siteTitle,
                     description = siteDescription,
                 }) => {
-    const pathname = usePathname()
+    const pathname = usePathname() || "/";
+    const isHome = pathname === "/";
 
     return (
-        <div className="flex flex-col min-h-screen">
+        <div className="sz-page flex flex-col min-h-screen">
             <Head>
-                <title>37581502</title>
-                {/* <title>{title}</title> */}
+                <title>{title || "سون زر"}</title>
                 <meta name="description" content={description}/>
                 <meta name="keywords" content="طلای مجازی, خرید طلا, فروش طلا, سرمایه‌گذاری طلا, قیمت طلا, سون زر, طلا آنلاین, طلای آب شده, سکه طلا"/>
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -42,22 +41,18 @@ const Layout = ({
                 <meta property="og:image:alt" content="سون زر - خرید و فروش طلای مجازی"/>
                 <link rel="canonical" href={`https://7zar.ir${pathname}`}/>
                 <link rel="manifest" href="/manifest.json"/>
-                <meta name="msapplication-TileColor" content="#b47d27"/>
-                <meta name="theme-color" content="#b47d27"/>
+                <meta name="msapplication-TileColor" content="#a8760f"/>
+                <meta name="theme-color" content="#a8760f"/>
                 <meta name="apple-mobile-web-app-capable" content="yes"/>
                 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
                 <meta name="apple-mobile-web-app-title" content="سون زر"/>
                 <link rel="apple-touch-icon" href="/img/logo/apple-touch-icon.png"/>
                 <link rel="icon" type="image/png" sizes="32x32" href="/img/logo/favicon-32x32.png"/>
                 <link rel="icon" type="image/png" sizes="16x16" href="/img/logo/favicon-16x16.png"/>
-                <link rel="preconnect" href="https://fonts.googleapis.com"/>
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
             </Head>
 
-            <div>
-                <TopNavigationProvider />
-            </div>
-            <main className="flex-grow" style={pathname != '/' ? {marginTop: '100px'} : {}}>
+            <TopNavigationProvider />
+            <main className={isHome ? "sz-main sz-main-home" : "sz-main"}>
                 {children}
             </main>
             <Footer />
@@ -65,4 +60,4 @@ const Layout = ({
     )
 }
 
-export default Layout
+export default Layout;

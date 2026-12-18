@@ -1,6 +1,9 @@
 import "@/styles/stye.scss";
+import "@/styles/sunzar.css";
+import "@/styles/sunzar-home.css";
 import { Toaster } from "react-hot-toast";
 import MaintenanceGate from "@/components/system/MaintenanceGate";
+import { IconSprite } from "@/components/sunzar/Icons";
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://7zar.ir"),
@@ -51,15 +54,34 @@ const orgJsonLd = {
   description: "سون زر - پلتفرم امن و مطمئن برای خرید و فروش طلای مجازی",
 };
 
+// Applies the stored theme before first paint (prevents a light/dark flash).
+const themeInitScript = `try{var t=localStorage.getItem('sz-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <meta name="enamad" content="37581502" />
       </head>
       <body>
-        <Toaster position="top-center" reverseOrder={false} />
+        <IconSprite />
+        <Toaster
+          position="top-center"
+          reverseOrder={false}
+          toastOptions={{
+            style: {
+              fontFamily: "var(--font)",
+              direction: "rtl",
+              background: "var(--fg)",
+              color: "var(--bg)",
+              borderRadius: 14,
+              fontSize: "0.9rem",
+              boxShadow: "var(--shadow)",
+            },
+          }}
+        />
         <MaintenanceGate>{children}</MaintenanceGate>
       </body>
     </html>

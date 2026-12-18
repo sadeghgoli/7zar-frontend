@@ -20,79 +20,33 @@ const UserAside = ({ closeMobileSidebar }) => {
     const [goldBalance, setGoldBalance] = useState(null);
     const [portfolioValue, setPortfolioValue] = useState(null);
     const [fiatBalance, setFiatBalance] = useState(null);
-    
+
     const menuItems = [
-        {
-            name: "داشبورد",
-            icon: <LuLayoutDashboard size={20} />,
-            path: "/user"
-        },
-        {
-            name: "خرید و فروش طلا",
-            icon: <AiOutlineGold size={20} />,
-            path: "/user/trade"
-        },
-        {
-            name: "کیف پول",
-            icon: <IoWalletOutline size={20} />,
-            path: "/user/wallet"
-        },
-        {
-            name: "واریز و برداشت",
-            icon: <PiHandWithdrawLight size={20} />,
-            path: "/user/deposit-withdraw"
-        },
-        {
-            name: "تسویه حساب",
-            icon: <CiDollar size={20} />,
-            path: "/user/settlement"
-        },
-        {
-            name: "تحویل فیزیکی",
-            icon: <PiTruckLight size={20} />,
-            path: "/user/physical-delivery"
-        },
-        {
-            name: "کارت‌های بانکی",
-            icon: <CiCreditCard2 size={20} />,
-            path: "/user/bank-cards"
-        },
-        {
-            name: "گزارش‌ها",
-            icon: <PiChartBarLight size={20} />,
-            path: "/user/reports"
-        },
-        {
-            name: "تیکت‌های پشتیبانی",
-            icon: <FaTicketAlt size={20} />,
-            path: "/user/tickets"
-        },
-        {
-            name: "کسب درآمد",
-            icon: <CiDollar size={20} />,
-            path: "/user/affiliate"
-        },
-        {
-            name: "پروفایل",
-            icon: <PiUser size={20} />,
-            path: "/user/profile"
-        }
+        { name: "داشبورد", icon: <LuLayoutDashboard size={20} />, path: "/user" },
+        { name: "خرید و فروش طلا", icon: <AiOutlineGold size={20} />, path: "/user/trade" },
+        { name: "کیف پول", icon: <IoWalletOutline size={20} />, path: "/user/wallet" },
+        { name: "واریز و برداشت", icon: <PiHandWithdrawLight size={20} />, path: "/user/deposit-withdraw" },
+        { name: "تسویه حساب", icon: <CiDollar size={20} />, path: "/user/settlement" },
+        { name: "تحویل فیزیکی", icon: <PiTruckLight size={20} />, path: "/user/physical-delivery" },
+        { name: "کارت‌های بانکی", icon: <CiCreditCard2 size={20} />, path: "/user/bank-cards" },
+        { name: "گزارش‌ها", icon: <PiChartBarLight size={20} />, path: "/user/reports" },
+        { name: "تیکت‌های پشتیبانی", icon: <FaTicketAlt size={20} />, path: "/user/tickets" },
+        { name: "کسب درآمد", icon: <CiDollar size={20} />, path: "/user/affiliate" },
+        { name: "پروفایل", icon: <PiUser size={20} />, path: "/user/profile" }
     ];
 
     const handleMenuItemClick = () => {
-        if (closeMobileSidebar) {
-            closeMobileSidebar();
-        }
+        if (closeMobileSidebar) closeMobileSidebar();
     };
 
     const handleLogout = () => {
         try {
-            // clear auth cookie
             document.cookie = "userToken=; path=/; max-age=0; samesite=strict";
-            // clear local storage user data
             localStorage.removeItem('user');
         } catch {}
-        // redirect to home
+        try {
+            window.dispatchEvent(new Event("sz-auth"));
+        } catch {}
         router.push('/');
     };
 
@@ -131,7 +85,6 @@ const UserAside = ({ closeMobileSidebar }) => {
                 }
             } catch {}
 
-            // تلاش برای دریافت موجودی تومانی از مسیر کیف پول‌ها در صورت عدم وجود در داشبورد
             if (fiatBalance == null) {
                 try {
                     const res2 = await fetch(`/api/users/wallets?userId=${encodeURIComponent(user.id)}`, {
@@ -141,7 +94,6 @@ const UserAside = ({ closeMobileSidebar }) => {
                         },
                     });
                     const data2 = await res2.json();
-                    // حالت‌های مختلف پاسخ را پشتیبانی کن
                     if (res2.ok && data2) {
                         if (typeof data2.fiatBalance === 'number') {
                             setFiatBalance(data2.fiatBalance);
@@ -173,68 +125,71 @@ const UserAside = ({ closeMobileSidebar }) => {
     return (
         <Sidebar className="h-full">
             {/* User profile summary */}
-            <div className="p-4 border-b">
+            <div className="p-4 border-b border-[var(--card-line)]">
                 <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-full bg-slate-100 overflow-hidden">
-                        <MeshImage 
-                            src="/img/avatars/placeholder.webp" 
-                            alt="User avatar" 
-                            width={48} 
+                    <div className="w-12 h-12 rounded-full bg-[var(--seg)] overflow-hidden">
+                        <MeshImage
+                            src="/img/avatars/placeholder.webp"
+                            alt="User avatar"
+                            width={48}
                             height={48}
                         />
                     </div>
                     <div>
-                        <p className="font-bold">{user?.firstName || user?.lastName ? `${user?.firstName || ''} ${user?.lastName || ''}`.trim() : 'کاربر'}</p>
-                        <p className="text-sm text-slate-500">{user?.phone || '-'}</p>
+                        <p className="font-bold text-[var(--fg)]">{user?.firstName || user?.lastName ? `${user?.firstName || ''} ${user?.lastName || ''}`.trim() : 'کاربر'}</p>
+                        <p className="text-sm text-[var(--muted)]">{user?.phone || '-'}</p>
                     </div>
                 </div>
-                
+
                 {/* Gold balance summary */}
-                <div className="bg-gradient-to-r from-[#b47d27]/10 to-[#d4a04f]/10 rounded-lg p-3">
+                <div className="gold-chip rounded-xl p-3 border border-[var(--card-line)]">
                     <div className="flex items-center gap-2 mb-2">
-                        <BsCoin className="text-[#b47d27]" />
+                        <BsCoin className="text-[var(--gold)]" />
                         <p className="text-sm font-bold">موجودی طلا</p>
                     </div>
-                    <div className="flex items-center justify-between">
-                        <p className="text-lg font-bold text-[#b47d27]">{goldBalance != null ? `${formatNumber(goldBalance.toFixed ? Number(goldBalance.toFixed(2)) : goldBalance)} گرم` : '-'}</p>
-                        <p className="text-xs text-slate-500">{portfolioValue != null ? `معادل ${formatNumber(Math.round(portfolioValue))} تومان` : ''}</p>
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-lg font-bold text-[var(--gold)]">{goldBalance != null ? `${formatNumber(goldBalance.toFixed ? Number(goldBalance.toFixed(2)) : goldBalance)} گرم` : '-'}</p>
+                        <p className="text-xs text-[var(--muted)]">{portfolioValue != null ? `معادل ${formatNumber(Math.round(portfolioValue))} تومان` : ''}</p>
                     </div>
                 </div>
 
                 {/* Rial wallet balance summary */}
-                <div className="mt-3 bg-gradient-to-r from-emerald-500/10 to-emerald-600/10 rounded-lg p-3">
+                <div className="mt-3 rounded-xl p-3 border border-[var(--card-line)]" style={{ background: "color-mix(in srgb, var(--ok) 10%, transparent)" }}>
                     <div className="flex items-center gap-2 mb-2">
-                        <IoWalletOutline className="text-emerald-600" />
+                        <IoWalletOutline className="text-[var(--ok)]" />
                         <p className="text-sm font-bold">موجودی تومانی</p>
                     </div>
                     <div className="flex items-center justify-end">
-                        <p className="text-md font-bold text-emerald-700">{fiatBalance != null ? `${formatRial(fiatBalance)} تومان` : '-'}</p>
+                        <p className="text-md font-bold text-[var(--ok)]">{fiatBalance != null ? `${formatRial(fiatBalance)} تومان` : '-'}</p>
                     </div>
                 </div>
             </div>
-            
+
             {/* Menu items */}
             <Menu className="p-3">
-                {menuItems.map((item) => (
-                    <MenuItem 
-                        key={item.path}
-                        component={<Link href={item.path} onClick={handleMenuItemClick} />}
-                        active={pathname === item.path}
-                        className={`my-1 rounded-lg transition-all ${pathname === item.path ? 'bg-[#b47d27]/10 text-[#b47d27] font-bold' : 'hover:bg-slate-50'}`}
-                    >
-                        <div className="flex items-center gap-3 py-2">
-                            <span className={pathname === item.path ? 'text-[#b47d27]' : ''}>{item.icon}</span>
-                            {item.name}
-                        </div>
-                    </MenuItem>
-                ))}
-                
+                {menuItems.map((item) => {
+                    const active = pathname === item.path;
+                    return (
+                        <MenuItem
+                            key={item.path}
+                            component={<Link href={item.path} onClick={handleMenuItemClick} />}
+                            active={active}
+                            className={`my-1 rounded-xl transition-all ${active ? 'is-active font-bold' : ''}`}
+                        >
+                            <div className="flex items-center gap-3 py-2">
+                                <span className={active ? 'text-[var(--gold)]' : 'text-[var(--muted)]'}>{item.icon}</span>
+                                {item.name}
+                            </div>
+                        </MenuItem>
+                    );
+                })}
+
                 {/* Logout button */}
-                <MenuItem 
-                    className="mt-6 text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                <MenuItem
+                    className="mt-6 rounded-xl transition-all"
                     onClick={() => { handleMenuItemClick(); handleLogout(); }}
                 >
-                    <div className="flex items-center gap-3 py-2">
+                    <div className="flex items-center gap-3 py-2 text-[var(--down)]">
                         <PiSignOut size={20} />
                         خروج
                     </div>
