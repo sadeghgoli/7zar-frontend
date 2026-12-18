@@ -18,12 +18,9 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME
 ENV NEXT_PUBLIC_SITE_DESCRIPTION=$NEXT_PUBLIC_SITE_DESCRIPTION
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
 
-COPY package.json package-lock.json .npmrc ./
-
+# NOTE: do not COPY the project .npmrc here; it would override the registry set below.
 RUN set -eux; \
     success=0; \
     for registry in \
@@ -33,11 +30,13 @@ RUN set -eux; \
     do \
       echo "==> npm install via ${registry}"; \
       npm config set registry "${registry}"; \
-      npm config set replace-registry-host always; \
       npm config set fetch-timeout 600000; \
       npm config set fetch-retries 10; \
+      npm config set fetch-retry-mintimeout 20000; \
+      npm config set fetch-retry-maxtimeout 120000; \
+      npm config set maxsockets 12; \
       rm -rf node_modules; \
-      if NODE_ENV=development npm install --include=dev --no-audit --no-fund --prefer-online; then \
+      if NODE_ENV=development npm_config_registry="${registry}" npm install --include=dev --no-audit --no-fund --prefer-online; then \
         if test -x node_modules/.bin/next; then success=1; break; fi; \
       fi; \
       echo "==> failed on ${registry}, trying next mirror..."; \
