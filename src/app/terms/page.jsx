@@ -18,7 +18,7 @@ export default function TermsPage() {
                 <ul>
                     <li><strong>سون زر:</strong> شرکت سون زر (سهامی خاص) به شماره ثبت 123456 است.</li>
                     <li><strong>کاربر:</strong> هر شخص حقیقی یا حقوقی که در وب‌سایت سون زر ثبت‌نام کرده و از خدمات آن استفاده می‌کند.</li>
-                    <li><strong>وب‌سایت:</strong> وب‌سایت رسمی سون زر به آدرس www.7zar.ir است.</li>
+                    <li><strong>وب‌سایت:</strong> وب‌سایت رسمی سون زر به آدرس www.7zar.com است.</li>
                     <li><strong>خدمات:</strong> کلیه خدمات ارائه شده توسط سون زر از جمله خرید و فروش طلای مجازی، تحویل فیزیکی طلا و سایر خدمات مرتبط است.</li>
                 </ul>
             `
@@ -111,10 +111,10 @@ export default function TermsPage() {
             content: `
                 <p>کاربران می‌توانند برای ارتباط با پشتیبانی سون زر، از روش‌های زیر استفاده کنند:</p>
                 <ul>
-                    <li><strong>تلفن:</strong> 021-12345678</li>
-                    <li><strong>ایمیل:</strong> support@7zar.ir</li>
+                    <li><strong>تلفن:</strong> ۰۹۱۵۱۷۰۶۸۹۷</li>
+                    <li><strong>ایمیل:</strong> support@7zar.com</li>
                     <li><strong>فرم تماس:</strong> در بخش "تماس با ما" وب‌سایت</li>
-                    <li><strong>آدرس:</strong> تهران، خیابان ولیعصر، بالاتر از میدان ونک، برج سون زر، طبقه 10</li>
+                    <li><strong>آدرس:</strong> چهار راه بیهق، طلافروشی صادقی منش</li>
                 </ul>
                 <p>پشتیبانی تلفنی از شنبه تا چهارشنبه از ساعت 9 الی 17 و پنجشنبه‌ها از ساعت 9 الی 13 پاسخگوی کاربران است. پشتیبانی آنلاین نیز به صورت 24 ساعته در خدمت کاربران است.</p>
             `
@@ -208,7 +208,7 @@ export default function TermsPage() {
                     {/* Related links */}
                     <div className="mt-8 flex flex-col md:flex-row gap-4 justify-between items-center">
                         <p className="text-slate-500">
-                            برای اطلاعات بیشتر با پشتیبانی تماس بگیرید: <a href="tel:02112345678" className="text-[#b47d27]">021-12345678</a>
+                            برای اطلاعات بیشتر با پشتیبانی تماس بگیرید: <a href="tel:+989151706897" className="text-[#b47d27]">۰۹۱۵۱۷۰۶۸۹۷</a>
                         </p>
                         <div className="flex gap-4">
                             <Link href="/privacy" className="text-[#b47d27] hover:underline">

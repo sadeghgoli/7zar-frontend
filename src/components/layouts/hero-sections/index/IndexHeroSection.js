@@ -8,7 +8,7 @@ import CoinsSaleSection from '@/components/custom/coins/CoinsSaleSection';
 import { FaChartLine, FaClock, FaMoneyBillWave, FaShieldAlt } from 'react-icons/fa';
 import { BsCashCoin } from 'react-icons/bs';
 import Script from "next/script";
-import GoldPriceChart from '@/components/custom/charts/GoldPriceChart';
+import GoldChart from '@/components/gold/GoldChart';
 import { RiExchangeDollarLine } from 'react-icons/ri';
 import { MdSupportAgent } from 'react-icons/md';
 
@@ -211,7 +211,9 @@ const IndexHeroSection = () => {
                             <div className="mb-6">
                                 <p className="text-xl font-bold">نمودار قیمت طلای 18 عیار</p>
                             </div>
-                            <GoldPriceChart />
+                            <div className="sz-home">
+                                <GoldChart />
+                            </div>
                         </div>
                     </div>                
 

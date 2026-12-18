@@ -37,8 +37,8 @@ const COLUMNS = [
 
 const SOCIALS = [
   { label: "اینستاگرام", href: "https://instagram.com/7zar", icon: <FaInstagram /> },
-  { label: "تلگرام", href: "https://t.me/7zar", icon: <FaTelegram /> },
-  { label: "واتساپ", href: "https://wa.me/989120515343", icon: <FaWhatsapp /> },
+  { label: "تلگرام", href: "https://t.me/sevenzar", icon: <FaTelegram /> },
+  { label: "واتساپ", href: "https://wa.me/989151706897", icon: <FaWhatsapp /> },
 ];
 
 const Footer = () => {
@@ -54,15 +54,15 @@ const Footer = () => {
             <div className="sz-f-ct">
               <span>
                 <Icon name="pin" />
-                آدرس: یزد – بلوار جمهوری کوچه رهبر پلاک ۵۱
+                آدرس: چهار راه بیهق، طلافروشی صادقی منش
               </span>
               <span>
                 <Icon name="mail" />
-                ایمیل: info@7zar.ir
+                ایمیل: info@7zar.com
               </span>
               <span>
                 <Icon name="phone" />
-                تلفن: ۰۲۱-۱۲۳۴۵۶۷۸
+                تلفن: ۰۹۱۵۱۷۰۶۸۹۷
               </span>
             </div>
           </div>

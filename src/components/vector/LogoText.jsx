@@ -4,7 +4,7 @@ import 'react-loading-skeleton/dist/skeleton.css'
 
 const LogoText = () => {
     const fullLogoSrc = useMemo(() => {
-        return "/img/dummy/logo.png"
+        return "/img/logo.png"
     })
     return (
         <div>

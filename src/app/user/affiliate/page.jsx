@@ -19,7 +19,7 @@ export default function AffiliatePage() {
     // Mock affiliate data
     const affiliateData = {
         referralCode: 'GOLD1234',
-        referralLink: 'https://7zar.ir/ref/GOLD1234',
+        referralLink: 'https://7zar.com/ref/GOLD1234',
         totalEarnings: 15750000, // تومان
         pendingEarnings: 2500000, // تومان
         referrals: 12,
@@ -79,7 +79,7 @@ export default function AffiliatePage() {
 
     // Copy referral link to clipboard
     const copyToClipboard = () => {
-        const link = summary ? `${typeof window !== 'undefined' ? window.location.origin : 'https://7zar.ir'}/ref/${summary.referralCode}` : '';
+        const link = summary ? `${typeof window !== 'undefined' ? window.location.origin : 'https://7zar.com'}/ref/${summary.referralCode}` : '';
         if (!link) return;
         navigator.clipboard.writeText(link);
         setCopySuccess(true);
@@ -146,7 +146,7 @@ export default function AffiliatePage() {
                 
                 <div className="bg-white/10 p-3 rounded-lg flex items-center justify-between mb-4">
                     <div className="text-white/90 font-mono overflow-hidden overflow-ellipsis">
-                        {summary ? `${typeof window !== 'undefined' ? window.location.origin : 'https://7zar.ir'}/ref/${summary.referralCode}` : ''}
+                        {summary ? `${typeof window !== 'undefined' ? window.location.origin : 'https://7zar.com'}/ref/${summary.referralCode}` : ''}
                     </div>
                     <button 
                         className="bg-white text-[#b47d27] px-3 py-1 rounded flex items-center gap-1 hover:bg-white/90 transition-all"

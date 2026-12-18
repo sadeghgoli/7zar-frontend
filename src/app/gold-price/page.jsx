@@ -3,7 +3,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { FaArrowUp, FaArrowDown, FaSyncAlt, FaChartLine, FaCoins, FaDollarSign, FaArchive, FaSearch } from "react-icons/fa";
 import { BsCoin } from "react-icons/bs";
 import Layout from "@/layouts/Nav";
-import GoldPriceChart from "@/components/custom/charts/GoldPriceChart";
+import GoldChart from "@/components/gold/GoldChart";
 
 const ARCHIVE_COLUMNS = [
     { key: 'gram18', label: 'گرم ۱۸ عیار' },
@@ -169,7 +169,9 @@ export default function GoldPricePage() {
                             <FaChartLine className="text-[#b47d27]" />
                             نمودار قیمت طلا
                         </h2>
-                        <GoldPriceChart />
+                        <div className="sz-home">
+                            <GoldChart pollMs={60000} />
+                        </div>
                     </div>
 
                     <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 mb-8">

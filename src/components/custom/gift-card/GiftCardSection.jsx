@@ -225,7 +225,7 @@ export default function GiftCardSection() {
 							<div className="absolute inset-0 p-4 sm:p-5 flex flex-col justify-end">
 								{/* لوگو بالای باکس */}
 								<div className="w-full flex items-center justify-center mb-2">
-									<Image src="/img/dummy/logo-with-text.png" alt="Iran Gold Star" width={120} height={28} className="h-auto w-28 drop-shadow" />
+									<Image src="/img/logo.png" alt="سون زر" width={120} height={96} className="h-auto w-16 drop-shadow" />
 								</div>
 								<div className="bg-black/35 backdrop-blur-sm text-white rounded-lg p-3">
 									<p className="text-[10px] sm:text-xs opacity-90">پیام روی کارت</p>

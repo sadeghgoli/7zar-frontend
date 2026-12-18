@@ -52,7 +52,7 @@ export default function AboutPage() {
                                     <div className="absolute -top-6 -left-6 w-20 h-20 border-4 border-white/30 rounded-full"></div>
                                     <div className="absolute -bottom-6 -right-6 w-16 h-16 border-2 border-white/30 rounded-full"></div>
                                     <img 
-                                        src="/img/dummy/logo.png" 
+                                        src="/img/logo.png" 
                                         alt="سون زر" 
                                         className="w-full max-w-md mx-auto"
                                     />

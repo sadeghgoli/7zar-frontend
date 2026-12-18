@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://7zar.ir/sitemap.xml
+Sitemap: https://7zar.com/sitemap.xml
 
 # Crawl-delay
 Crawl-delay: 1

@@ -71,8 +71,7 @@ export default function ContactPage() {
                                         </div>
                                         <div>
                                             <h3 className="font-bold mb-1">شماره تماس</h3>
-                                            <p className="text-slate-500">021-12345678</p>
-                                            <p className="text-slate-500">021-87654321</p>
+                                            <p className="text-slate-500">۰۹۱۵۱۷۰۶۸۹۷</p>
                                         </div>
                                     </div>
                                     
@@ -82,8 +81,8 @@ export default function ContactPage() {
                                         </div>
                                         <div>
                                             <h3 className="font-bold mb-1">ایمیل</h3>
-                                            <p className="text-slate-500">info@7zar.ir</p>
-                                            <p className="text-slate-500">support@7zar.ir</p>
+                                            <p className="text-slate-500">info@7zar.com</p>
+                                            <p className="text-slate-500">support@7zar.com</p>
                                         </div>
                                     </div>
                                     
@@ -93,7 +92,7 @@ export default function ContactPage() {
                                         </div>
                                         <div>
                                             <h3 className="font-bold mb-1">آدرس</h3>
-                                            <p className="text-slate-500">تهران، خیابان ولیعصر، بالاتر از میدان ونک، برج سون زر، طبقه 10</p>
+                                            <p className="text-slate-500">چهار راه بیهق، طلافروشی صادقی منش</p>
                                         </div>
                                     </div>
                                     
@@ -112,13 +111,13 @@ export default function ContactPage() {
                                 <div className="mt-8">
                                     <h3 className="font-bold mb-3">ما را در شبکه‌های اجتماعی دنبال کنید</h3>
                                     <div className="flex gap-4">
-                                        <a href="#" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
+                                        <a href="https://instagram.com/7zar" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
                                             <FaInstagram className="text-[#b47d27]" />
                                         </a>
-                                        <a href="#" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
+                                        <a href="https://t.me/sevenzar" target="_blank" rel="noopener noreferrer" aria-label="تلگرام" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
                                             <FaTelegram className="text-[#b47d27]" />
                                         </a>
-                                        <a href="#" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
+                                        <a href="https://wa.me/989151706897" target="_blank" rel="noopener noreferrer" aria-label="واتساپ" className="bg-[#b47d27]/10 p-3 rounded-lg hover:bg-[#b47d27]/20 transition-all">
                                             <FaWhatsapp className="text-[#b47d27]" />
                                         </a>
                                     </div>
@@ -227,10 +226,24 @@ export default function ContactPage() {
                     <div className="mt-12">
                         <div className="bg-white rounded-xl shadow-md p-6">
                             <h2 className="text-xl font-bold mb-6 text-[#b47d27]">موقعیت ما روی نقشه</h2>
-                            <div className="h-96 bg-slate-100 rounded-lg flex items-center justify-center">
-                                <p className="text-slate-400">نقشه در اینجا نمایش داده می‌شود</p>
-                                {/* در اینجا می‌توانید کد نقشه گوگل یا نشان را قرار دهید */}
+                            <div className="overflow-hidden rounded-lg bg-slate-100">
+                                <iframe
+                                    title="موقعیت طلافروشی صادقی منش روی نقشه"
+                                    src="https://www.google.com/maps?q=36.2151823,57.6678228&hl=fa&z=16&output=embed"
+                                    className="h-96 w-full border-0"
+                                    loading="lazy"
+                                    allowFullScreen
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                />
                             </div>
+                            <a
+                                href="https://www.google.com/maps/dir/?api=1&destination=36.2151823,57.6678228"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#b47d27] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#9a6b22]"
+                            >
+                                مسیریابی تا طلافروشی صادقی منش
+                            </a>
                         </div>
                     </div>
                     
@@ -243,7 +256,7 @@ export default function ContactPage() {
                                 <div className="border-b pb-4">
                                     <h3 className="font-bold mb-2">چگونه می‌توانم با پشتیبانی تماس بگیرم؟</h3>
                                     <p className="text-slate-600">
-                                        شما می‌توانید از طریق شماره تماس 021-12345678، ایمیل support@7zar.ir و یا فرم تماس بالا با پشتیبانی ارتباط برقرار کنید.
+                                        شما می‌توانید از طریق شماره تماس ۰۹۱۵۱۷۰۶۸۹۷، ایمیل support@7zar.com و یا فرم تماس بالا با پشتیبانی ارتباط برقرار کنید.
                                     </p>
                                 </div>
                                 

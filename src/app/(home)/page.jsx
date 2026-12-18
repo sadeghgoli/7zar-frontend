@@ -18,7 +18,7 @@ const webPageJsonLd = {
   name: "سون زر - خرید و فروش طلای مجازی امن و مطمئن",
   description:
     "سون زر - پلتفرم امن و مطمئن برای خرید و فروش طلای مجازی. سرمایه‌گذاری در طلا بدون نگرانی از نگهداری فیزیکی.",
-  url: "https://7zar.ir",
+  url: "https://7zar.com",
   mainEntity: {
     "@type": "FinancialService",
     name: "سون زر",
@@ -46,7 +46,7 @@ const webPageJsonLd = {
   },
   breadcrumb: {
     "@type": "BreadcrumbList",
-    itemListElement: [{ "@type": "ListItem", position: 1, name: "خانه", item: "https://7zar.ir" }],
+    itemListElement: [{ "@type": "ListItem", position: 1, name: "خانه", item: "https://7zar.com" }],
   },
 };
 

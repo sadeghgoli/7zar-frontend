@@ -322,10 +322,6 @@
   padding: 0 14px;
   height: 52px;
 }
-.sz-home .inp:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
-}
 .sz-home .inp input {
   flex: 1;
   min-width: 0;
@@ -337,6 +333,11 @@
   color: var(--fg);
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+.sz-home .inp input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
 }
 .sz-home .inp input::placeholder {
   color: var(--muted);
@@ -469,6 +470,17 @@
   opacity: 0;
   font-variant-numeric: tabular-nums;
   z-index: 2;
+}
+.sz-home .chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border: 1px dashed var(--track);
+  border-radius: 18px;
 }
 .sz-home .hilo {
   display: flex;
@@ -1140,12 +1152,14 @@
   box-shadow: var(--shadow);
   border: 1px solid var(--card-line);
 }
-.sz-home .map > svg {
+.sz-home .map > svg,
+.sz-home .map > iframe {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  border: 0;
 }
 .sz-home .map-card {
   position: absolute;

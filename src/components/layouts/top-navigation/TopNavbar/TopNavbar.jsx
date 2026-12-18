@@ -7,7 +7,7 @@ import { Icon } from "@/components/sunzar/Icons";
 import ThemeToggle from "@/components/sunzar/ThemeToggle";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 import { useAuth } from "@/hooks/useAuth";
-import { DEMO_PRICE, faNum } from "@/lib/format";
+import { faNum } from "@/lib/format";
 
 const HOME_LINKS = [
   { href: "#hero", label: "خانه", hash: true },
@@ -34,8 +34,7 @@ const TopNavbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const loggedIn = useAuth();
   const { price } = useGoldPrice();
-  const isSample = !price;
-  const priceText = faNum(price || DEMO_PRICE);
+  const priceText = Number.isFinite(price) && price > 0 ? faNum(price) : "—";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -96,7 +95,7 @@ const TopNavbar = () => {
 
           <div className="sz-nav-end">
             <Link href={isHome ? "#price" : "/gold-price"} className="sz-price" title="قیمت لحظه‌ای هر گرم طلای آب‌شده">
-              <span className="sz-tag">{isSample ? "نمونه" : "هر گرم"}</span>
+              <span className="sz-tag">هر گرم</span>
               <b>{priceText}</b>
               <span>تومان</span>
             </Link>
@@ -129,7 +128,7 @@ const TopNavbar = () => {
       {menuOpen && (
         <div className="sz-mobile-menu" id="sz-mobile-menu">
           <div className="sz-mobile-price">
-            <span>هر گرم طلای آب‌شده{isSample ? " (نمونه)" : ""}</span>
+            <span>هر گرم طلای آب‌شده</span>
             <b>{priceText} تومان</b>
           </div>
           {links.map((l) => renderLink(l, true))}

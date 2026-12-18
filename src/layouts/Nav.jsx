@@ -31,7 +31,7 @@ const Layout = ({
                 <meta name="twitter:image" content="/img/og-image.jpg"/>
                 <meta property="og:title" content={title}/>
                 <meta property="og:description" content={description}/>
-                <meta property="og:url" content={`https://7zar.ir${pathname}`}/>
+                <meta property="og:url" content={`https://7zar.com${pathname}`}/>
                 <meta property="og:site_name" content="سون زر"/>
                 <meta property="og:locale" content="fa_IR"/>
                 <meta property="og:type" content="website"/>
@@ -39,16 +39,16 @@ const Layout = ({
                 <meta property="og:image:width" content="1200"/>
                 <meta property="og:image:height" content="630"/>
                 <meta property="og:image:alt" content="سون زر - خرید و فروش طلای مجازی"/>
-                <link rel="canonical" href={`https://7zar.ir${pathname}`}/>
+                <link rel="canonical" href={`https://7zar.com${pathname}`}/>
                 <link rel="manifest" href="/manifest.json"/>
                 <meta name="msapplication-TileColor" content="#a8760f"/>
                 <meta name="theme-color" content="#a8760f"/>
                 <meta name="apple-mobile-web-app-capable" content="yes"/>
                 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
                 <meta name="apple-mobile-web-app-title" content="سون زر"/>
-                <link rel="apple-touch-icon" href="/img/logo/apple-touch-icon.png"/>
+                <link rel="apple-touch-icon" sizes="180x180" href="/img/logo/apple-touch-icon.png"/>
                 <link rel="icon" type="image/png" sizes="32x32" href="/img/logo/favicon-32x32.png"/>
-                <link rel="icon" type="image/png" sizes="16x16" href="/img/logo/favicon-16x16.png"/>
+                <link rel="icon" type="image/png" sizes="192x192" href="/img/logo/icon-192.png"/>
             </Head>
 
             <TopNavigationProvider />

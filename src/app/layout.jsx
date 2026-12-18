@@ -6,7 +6,7 @@ import MaintenanceGate from "@/components/system/MaintenanceGate";
 import { IconSprite } from "@/components/sunzar/Icons";
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://7zar.ir"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://7zar.com"),
   title: " سون زر - خرید و فروش طلای مجازی امن و مطمئن",
   description:
     "سون زر  - پلتفرم امن و مطمئن برای خرید و فروش طلای مجازی. سرمایه‌گذاری در طلا بدون نگرانی از نگهداری فیزیکی. قیمت‌های لحظه‌ای، کارمزد شفاف، پشتیبانی 24 ساعته.",
@@ -28,7 +28,7 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    url: "https://7zar.ir",
+    url: "https://7zar.com",
     siteName: "سون زر",
     title: "سون زر - خرید و فروش طلای مجازی امن و مطمئن",
     description:
@@ -41,7 +41,15 @@ export const metadata = {
     description: "سون زر - پلتفرم امن و مطمئن برای خرید و فروش طلای مجازی.",
     images: ["/img/og-image.jpg"],
   },
-  alternates: { canonical: "https://7zar.ir" },
+  alternates: { canonical: "https://7zar.com" },
+  icons: {
+    icon: [
+      { url: "/img/logo/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/img/logo/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/img/logo/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/img/logo/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 const orgJsonLd = {
@@ -49,8 +57,8 @@ const orgJsonLd = {
   "@type": "Organization",
   name: "سون زر",
   alternateName: "Talay Amin",
-  url: "https://7zar.ir",
-  logo: "https://7zar.ir/img/logo.png",
+  url: "https://7zar.com",
+  logo: "https://7zar.com/img/logo.png",
   description: "سون زر - پلتفرم امن و مطمئن برای خرید و فروش طلای مجازی",
 };
 

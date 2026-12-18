@@ -148,9 +148,9 @@ export default function PrivacyPage() {
             content: `
                 <p>اگر سؤالی در مورد این سیاست حریم خصوصی یا نحوه پردازش اطلاعات شخصی خود دارید، لطفاً با ما تماس بگیرید:</p>
                 <ul>
-                    <li><strong>ایمیل:</strong> privacy@7zar.ir</li>
-                    <li><strong>تلفن:</strong> 021-12345678</li>
-                    <li><strong>آدرس:</strong> تهران، خیابان ولیعصر، بالاتر از میدان ونک، برج سون زر، طبقه 10</li>
+                    <li><strong>ایمیل:</strong> privacy@7zar.com</li>
+                    <li><strong>تلفن:</strong> ۰۹۱۵۱۷۰۶۸۹۷</li>
+                    <li><strong>آدرس:</strong> چهار راه بیهق، طلافروشی صادقی منش</li>
                 </ul>
                 <p>ما به تمامی سؤالات و نگرانی‌های شما در اسرع وقت پاسخ خواهیم داد.</p>
             `
@@ -277,7 +277,7 @@ export default function PrivacyPage() {
                     {/* Related links */}
                     <div className="mt-8 flex flex-col md:flex-row gap-4 justify-between items-center">
                         <p className="text-slate-500">
-                            برای اطلاعات بیشتر با ما تماس بگیرید: <a href="mailto:privacy@7zar.ir" className="text-[#b47d27]">privacy@7zar.ir</a>
+                            برای اطلاعات بیشتر با ما تماس بگیرید: <a href="mailto:privacy@7zar.com" className="text-[#b47d27]">privacy@7zar.com</a>
                         </p>
                         <div className="flex gap-4">
                             <Link href="/terms" className="text-[#b47d27] hover:underline">

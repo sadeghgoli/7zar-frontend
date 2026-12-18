@@ -330,7 +330,6 @@ export function ReviewsSection() {
             <h2 className="t">کاربران سون زر چه می‌گویند؟</h2>
             <p className="lead">نظر کاربرانی که با سون زر طلا خریده، فروخته یا نگهداری کرده‌اند.</p>
           </div>
-          <span className="sample">متن‌های این بخش نمونه است و باید با نظرات واقعی جایگزین شود</span>
         </div>
 
         <div
@@ -371,8 +370,8 @@ export function ReviewsSection() {
         </div>
 
         <div className="car-ctl">
-          <button className="nav-arrow" type="button" aria-label="بعدی" onClick={() => go(active + 1)}>
-            <Icon name="arrow-l" />
+          <button className="nav-arrow" type="button" aria-label="قبلی" onClick={() => go(active - 1)}>
+            <Icon name="arrow-r" />
           </button>
           <div className="dots">
             {REVIEWS.map((r, i) => (
@@ -385,8 +384,8 @@ export function ReviewsSection() {
               />
             ))}
           </div>
-          <button className="nav-arrow" type="button" aria-label="قبلی" onClick={() => go(active - 1)}>
-            <Icon name="arrow-r" />
+          <button className="nav-arrow" type="button" aria-label="بعدی" onClick={() => go(active + 1)}>
+            <Icon name="arrow-l" />
           </button>
         </div>
       </div>
@@ -399,8 +398,10 @@ export function ReviewsSection() {
 export function DeliverySection() {
   const loggedIn = useAuth();
   const deliveryHref = loggedIn ? "/user/physical-delivery" : "/login?next=/user/physical-delivery";
-  const address = "یزد – بلوار جمهوری کوچه رهبر پلاک ۵۱";
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const address = "چهار راه بیهق، طلافروشی صادقی منش";
+  const mapsQuery = "36.2151823,57.6678228";
+  const mapsHref = `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`;
+  const mapEmbed = `https://www.google.com/maps?q=${mapsQuery}&hl=fa&z=16&output=embed`;
 
   return (
     <section className="sec" id="delivery">
@@ -422,39 +423,14 @@ export function DeliverySection() {
           </Link>
         </div>
 
-        <div className="map" role="img" aria-label="نقشه‌ی دفتر مرکزی">
-          <svg viewBox="0 0 520 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="520" height="440" fill="var(--map)" />
-            <g fill="var(--map-blk)">
-              <rect x="20" y="20" width="110" height="70" rx="6" />
-              <rect x="150" y="30" width="90" height="60" rx="6" />
-              <rect x="30" y="120" width="80" height="90" rx="6" />
-              <rect x="130" y="130" width="70" height="70" rx="6" />
-              <rect x="330" y="30" width="90" height="80" rx="6" />
-              <rect x="430" y="60" width="70" height="90" rx="6" />
-              <rect x="40" y="250" width="100" height="70" rx="6" />
-              <rect x="170" y="240" width="80" height="80" rx="6" />
-              <rect x="380" y="230" width="110" height="70" rx="6" />
-            </g>
-            <rect x="262" y="150" width="96" height="86" rx="10" fill="var(--map-park)" />
-            <g stroke="var(--map-road)" strokeLinecap="round" fill="none">
-              <path d="M-20 100H540M-20 220H540M-20 330H540M120 -20V460M240 -20V460M390 -20V460" strokeWidth="7" />
-              <path d="M-20 160H540M-20 280H540M60 -20V460M320 -20V460M450 -20V460" strokeWidth="4" />
-              <path d="M150 -20L420 300L560 470" strokeWidth="16" />
-            </g>
-            <g fill="var(--muted)" fontSize="11" opacity=".7">
-              <text x="300" y="90" transform="rotate(50 300 90)">
-                بلوار جمهوری اسلامی
-              </text>
-              <text x="130" y="206" transform="rotate(-90 130 206)">
-                کوچه رهبر
-              </text>
-            </g>
-            <g transform="translate(246 168)">
-              <path d="M0 0c-14-18-20-26-20-38a20 20 0 0140 0c0 12-6 20-20 38z" fill="#2a6df4" />
-              <circle cx="0" cy="-38" r="7" fill="#fff" />
-            </g>
-          </svg>
+        <div className="map">
+          <iframe
+            title="موقعیت طلافروشی صادقی منش روی نقشه"
+            src={mapEmbed}
+            loading="lazy"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
           <div className="sz-card map-card">
             <b>
               <Icon name="pin" />
@@ -552,17 +528,17 @@ export function AppSection() {
           </span>
           <h2 className="t">اپلیکیشن سون زر را دریافت کنید</h2>
           <p className="lead">
-            اپ اندروید سون زر را مستقیم دانلود کنید، یا وب‌اپ را روی گوشی خود اضافه کنید. همیشه و همه‌جا در
-            دسترس.
+            اپلیکیشن اندروید و نسخه‌ی وب‌اپ (PWA) سون زر به‌زودی در دسترس قرار می‌گیرد تا همیشه و همه‌جا به
+            سون زر دسترسی داشته باشید.
           </p>
           <div className="app-btns">
             <button className="sz-btn sz-btn-dark" type="button" onClick={notReady}>
               <Icon name="device" />
-              دانلود اپ اندروید
+              اپ اندروید (به‌زودی)
             </button>
             <button className="sz-btn sz-btn-line" type="button" onClick={notReady}>
               <Icon name="download" />
-              نصب وب‌اپ (PWA)
+              وب‌اپ PWA (به‌زودی)
             </button>
           </div>
           <Link className="lnk" style={{ color: "var(--muted)" }} href={panelHref(loggedIn)}>

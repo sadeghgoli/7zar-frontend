@@ -1,5 +1,8 @@
+"use client";
+
 import { Icon } from "@/components/sunzar/Icons";
-import { DEMO_PRICE, faNum } from "@/lib/format";
+import { useGoldPrice } from "@/hooks/useGoldPrice";
+import { faNum } from "@/lib/format";
 
 const SPARK_FILL =
   "M0 30 C12 28 18 18 30 22 S52 34 64 20 S88 8 100 14 S128 28 140 16 L160 10 L160 44 L0 44Z";
@@ -51,8 +54,9 @@ function PhoneNav() {
   );
 }
 
-function renderScreen(screen, price) {
-  const p = Number.isFinite(price) && price > 0 ? price : DEMO_PRICE;
+function renderScreen(screen, price, changePercent) {
+  const p = Number.isFinite(price) && price > 0 ? price : null;
+  const chg = Number.isFinite(changePercent) ? changePercent : null;
 
   if (screen === "chart") {
     return (
@@ -61,7 +65,7 @@ function renderScreen(screen, price) {
           <Icon name="arrow-l" />
           <Icon name="clock" />
         </div>
-        <div className="p-big">{faNum(p)} تومان</div>
+        <div className="p-big">{p != null ? faNum(p) : "—"} تومان</div>
         <div className="mut" style={{ textAlign: "center" }}>
           هر گرم طلای آب‌شده
         </div>
@@ -86,7 +90,7 @@ function renderScreen(screen, price) {
               </i>
               آخرین قیمت
             </span>
-            <b>{faNum(p)}</b>
+            <b>{p != null ? faNum(p) : "—"}</b>
           </div>
           <div className="p-item">
             <span className="l">
@@ -95,7 +99,9 @@ function renderScreen(screen, price) {
               </i>
               تغییر امروز
             </span>
-            <b className="bad">▼ ۰٫۹۸٪</b>
+            <b className="bad">
+              {chg != null ? `${chg >= 0 ? "▲" : "▼"} ${faNum(Math.abs(chg).toFixed(2))}٪` : "—"}
+            </b>
           </div>
         </div>
       </div>
@@ -341,6 +347,8 @@ function renderScreen(screen, price) {
   );
 }
 
-export default function Phone({ screen = "home", price = DEMO_PRICE }) {
-  return <div className="phone">{renderScreen(screen, price)}</div>;
+export default function Phone({ screen = "home", price = null }) {
+  const { price: livePrice, changePercent } = useGoldPrice({ pollMs: 60000 });
+  const value = Number.isFinite(price) && price > 0 ? price : livePrice;
+  return <div className="phone">{renderScreen(screen, value, changePercent)}</div>;
 }

@@ -72,7 +72,6 @@ export default function HomeHero3D() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const panelRefs = useRef([]);
-  const fillRefs = useRef([]);
   const loggedIn = useAuth();
 
   useEffect(() => {
@@ -82,7 +81,6 @@ export default function HomeHero3D() {
     if (!hero || !stage || !canvas) return;
 
     const panels = panelRefs.current.filter(Boolean);
-    const fills = fillRefs.current.filter(Boolean);
     const reduce =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,9 +104,6 @@ export default function HomeHero3D() {
       if (idx !== lastIdx) {
         panels.forEach((el, i) => el.classList.toggle("on", i === idx));
         lastIdx = idx;
-      }
-      for (let k = 0; k < fills.length; k++) {
-        fills[k].style.setProperty("--f", clamp((p - k * 0.31) / 0.31, 0, 1).toFixed(3));
       }
     };
 
@@ -862,27 +857,6 @@ export default function HomeHero3D() {
                 </div>
               </div>
             </div>
-
-            <ol className="steps" aria-hidden="true">
-              <li>
-                <span className="bar">
-                  <i ref={(el) => (fillRefs.current[0] = el)} />
-                </span>
-                یک شمش
-              </li>
-              <li>
-                <span className="bar">
-                  <i ref={(el) => (fillRefs.current[1] = el)} />
-                </span>
-                یک دسته
-              </li>
-              <li>
-                <span className="bar">
-                  <i ref={(el) => (fillRefs.current[2] = el)} />
-                </span>
-                سون زر
-              </li>
-            </ol>
           </div>
         </div>
       </div>

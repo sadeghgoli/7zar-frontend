@@ -26,47 +26,17 @@ export default function PhysicalDeliveryPage() {
         { id: 'jewelry', name: 'زیورآلات', minAmount: 10, fee: 5 },
     ];
 
-    // Mock branches data
+    // Branch data
     const branches = [
         {
             id: 1,
-            name: 'شعبه مرکزی تهران',
-            address: 'تهران، خیابان ولیعصر، پلاک 123',
-            phone: '021-12345678',
+            name: 'طلافروشی صادقی منش',
+            address: 'چهار راه بیهق، طلافروشی صادقی منش',
+            phone: '۰۹۱۵۱۷۰۶۸۹۷',
             hours: 'شنبه تا چهارشنبه: 8:00 - 18:00',
             services: ['تحویل طلا', 'خرید و فروش', 'مشاوره'],
             isMain: true,
-            coordinates: { lat: 35.6892, lng: 51.3890 }
-        },
-        {
-            id: 2,
-            name: 'شعبه اصفهان',
-            address: 'اصفهان، خیابان چهارباغ، پلاک 456',
-            phone: '031-87654321',
-            hours: 'شنبه تا چهارشنبه: 8:30 - 17:30',
-            services: ['تحویل طلا', 'خرید و فروش'],
-            isMain: false,
-            coordinates: { lat: 32.6546, lng: 51.6680 }
-        },
-        {
-            id: 3,
-            name: 'شعبه شیراز',
-            address: 'شیراز، خیابان زند، پلاک 789',
-            phone: '071-11223344',
-            hours: 'شنبه تا چهارشنبه: 9:00 - 17:00',
-            services: ['تحویل طلا', 'مشاوره'],
-            isMain: false,
-            coordinates: { lat: 29.5918, lng: 52.5837 }
-        },
-        {
-            id: 4,
-            name: 'شعبه مشهد',
-            address: 'مشهد، خیابان امام رضا، پلاک 321',
-            phone: '051-55667788',
-            hours: 'شنبه تا چهارشنبه: 8:00 - 18:00',
-            services: ['تحویل طلا', 'خرید و فروش', 'مشاوره'],
-            isMain: false,
-            coordinates: { lat: 36.2605, lng: 59.6168 }
+            coordinates: { lat: 36.2151823, lng: 57.6678228 }
         }
     ];
     
@@ -446,9 +416,9 @@ export default function PhysicalDeliveryPage() {
                     <div className="bg-gradient-to-r from-[#b47d27] to-[#d4af37] text-white rounded-xl p-6">
                         <div className="flex items-center gap-3 mb-2">
                             <FaMapMarkerAlt className="text-2xl" />
-                            <h2 className="text-2xl font-bold">شعب ما</h2>
+                            <h2 className="text-2xl font-bold">آدرس تحویل حضوری</h2>
                         </div>
-                        <p className="text-white/90">شعب ما در سراسر کشور آماده خدمت‌رسانی به شما هستند</p>
+                        <p className="text-white/90">طلافروشی صادقی منش آماده خدمت‌رسانی به شماست</p>
                     </div>
 
                     {/* Branches Grid */}
@@ -577,7 +547,7 @@ export default function PhysicalDeliveryPage() {
                                     </svg>
                                 </div>
                                 <h4 className="font-bold text-slate-800 mb-1">ایمیل</h4>
-                                <p className="text-slate-600 text-sm">info@7zar.ir</p>
+                                <p className="text-slate-600 text-sm">info@7zar.com</p>
                             </div>
                             
                             <div className="text-center">
@@ -587,7 +557,7 @@ export default function PhysicalDeliveryPage() {
                                     </svg>
                                 </div>
                                 <h4 className="font-bold text-slate-800 mb-1">تلفن مرکزی</h4>
-                                <p className="text-slate-600 text-sm">021-12345678</p>
+                                <p className="text-slate-600 text-sm">۰۹۱۵۱۷۰۶۸۹۷</p>
                             </div>
                             
                             <div className="text-center">
@@ -597,7 +567,7 @@ export default function PhysicalDeliveryPage() {
                                     </svg>
                                 </div>
                                 <h4 className="font-bold text-slate-800 mb-1">پشتیبانی 24/7</h4>
-                                <p className="text-slate-600 text-sm">0912-345-6789</p>
+                                <p className="text-slate-600 text-sm">۰۹۱۵۱۷۰۶۸۹۷</p>
                             </div>
                         </div>
                     </div>
