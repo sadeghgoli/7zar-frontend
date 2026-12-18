@@ -31,11 +31,12 @@ function extractSeries(payload) {
  */
 export default function GoldChart({ price = null, pollMs = 60000, className = "" }) {
   const hasExternal = Number.isFinite(price) && price > 0;
-  const { price: ownPrice } = useGoldPrice({
+  const { price: ownPrice, loading: ownPriceLoading } = useGoldPrice({
     pollMs: hasExternal ? 0 : pollMs,
     enabled: !hasExternal,
   });
   const livePrice = hasExternal ? price : ownPrice;
+  const livePriceLoading = hasExternal ? false : ownPriceLoading;
 
   const [period, setPeriod] = useState("daily");
   const [realSeries, setRealSeries] = useState(null);
@@ -118,7 +119,19 @@ export default function GoldChart({ price = null, pollMs = 60000, className = ""
     <div className={`chart-col ${className}`.trim()}>
       <div className="pr-lbl">یک گرم طلای آب‌شده (تومان)</div>
       <div className="pr-main">
-        <span className="pr-num">{current != null ? faNum(current) : "—"}</span>
+        <span className="pr-num">
+          {current != null ? (
+            faNum(current)
+          ) : livePriceLoading ? (
+            <span
+              className="inline-block h-5 w-28 rounded bg-current opacity-20 animate-pulse align-middle"
+              role="status"
+              aria-label="در حال دریافت قیمت"
+            />
+          ) : (
+            "—"
+          )}
+        </span>
         {hasSeries && (
           <span className={`chg ${change >= 0 ? "up" : "dn"}`}>
             {change >= 0 ? "▲" : "▼"} {faNum(Math.abs(change).toFixed(2))}٪

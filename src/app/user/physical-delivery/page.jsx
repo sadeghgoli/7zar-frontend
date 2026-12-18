@@ -5,7 +5,8 @@ import { BsCoin } from "react-icons/bs";
 import Input from "@/components/elements/form/input/input";
 import { Button } from "@/components/elements/button/Button";
 import Link from "next/link";
-import API_CONFIG from "@/config/api";
+import PriceValue, { Skeleton } from "@/components/common/PriceValue";
+import { useGoldPrice } from "@/hooks/useGoldPrice";
 
 export default function PhysicalDeliveryPage() {
     const [activeTab, setActiveTab] = useState('new');
@@ -15,7 +16,7 @@ export default function PhysicalDeliveryPage() {
     const [token, setToken] = useState(null);
     const [user, setUser] = useState(null);
     const [dashboard, setDashboard] = useState(null);
-    const [goldPrice, setGoldPrice] = useState(null);
+    const { price: goldPrice, loading: priceLoading } = useGoldPrice({ pollMs: 15000 });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     
@@ -116,21 +117,6 @@ export default function PhysicalDeliveryPage() {
         run();
     }, [token, user?.id]);
 
-    useEffect(() => {
-        const baseUrl = API_CONFIG.baseUrl || 'http://localhost:3000';
-        const fetchPrice = async () => {
-            try {
-                const res = await fetch(`${baseUrl}/gold-price/current`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                const raw = data?.data?.price;
-                const num = Number(String(raw).replace(/[^0-9.-]/g, ''));
-                if (isFinite(num)) setGoldPrice(num);
-            } catch {}
-        };
-        fetchPrice();
-    }, []);
-    
     // Get selected delivery option
     const selectedOption = deliveryOptions.find(option => option.id === deliveryType);
     
@@ -179,7 +165,15 @@ export default function PhysicalDeliveryPage() {
                         </div>
                         <div>
                             <p className="text-slate-500 text-sm">موجودی طلای شما</p>
-                            <p className="text-xl font-bold">{dashboard?.goldBalance != null ? `${Number(dashboard.goldBalance).toFixed(2)} گرم` : '-'}</p>
+                            <p className="text-xl font-bold">
+                                {loading ? (
+                                    <Skeleton className="h-6 w-24" />
+                                ) : dashboard?.goldBalance != null ? (
+                                    `${Number(dashboard.goldBalance).toFixed(2)} گرم`
+                                ) : (
+                                    '-'
+                                )}
+                            </p>
                         </div>
                     </div>
                     
@@ -189,7 +183,18 @@ export default function PhysicalDeliveryPage() {
                         </div>
                         <div>
                             <p className="text-slate-500 text-sm">ارزش تقریبی</p>
-                            <p className="text-xl font-bold">{dashboard?.goldBalance != null && goldPrice ? `${formatNumber(Math.round(Number(dashboard.goldBalance) * Number(goldPrice)))} تومان` : '-'}</p>
+                            <p className="text-xl font-bold">
+                                {loading || (priceLoading && !goldPrice) ? (
+                                    <Skeleton className="h-6 w-28" />
+                                ) : dashboard?.goldBalance != null && goldPrice ? (
+                                    <PriceValue
+                                        value={Number(dashboard.goldBalance) * Number(goldPrice)}
+                                        unit="تومان"
+                                    />
+                                ) : (
+                                    '-'
+                                )}
+                            </p>
                         </div>
                     </div>
                 </div>

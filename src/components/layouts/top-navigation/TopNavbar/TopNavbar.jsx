@@ -33,8 +33,9 @@ const TopNavbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const loggedIn = useAuth();
-  const { price } = useGoldPrice();
-  const priceText = Number.isFinite(price) && price > 0 ? faNum(price) : "—";
+  const { price, loading: priceLoading } = useGoldPrice();
+  const hasPrice = Number.isFinite(price) && price > 0;
+  const priceText = hasPrice ? faNum(price) : "—";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -94,9 +95,24 @@ const TopNavbar = () => {
           </div>
 
           <div className="sz-nav-end">
-            <Link href={isHome ? "#price" : "/gold-price"} className="sz-price" title="قیمت لحظه‌ای هر گرم طلای آب‌شده">
+            <Link
+              href={isHome ? "#price" : "/gold-price"}
+              className="sz-price"
+              title="قیمت لحظه‌ای هر گرم طلای آب‌شده"
+              aria-busy={!hasPrice && priceLoading}
+            >
               <span className="sz-tag">هر گرم</span>
-              <b>{priceText}</b>
+              <b>
+                {hasPrice || !priceLoading ? (
+                  priceText
+                ) : (
+                  <span
+                    className="inline-block h-3 w-16 rounded bg-current opacity-25 animate-pulse align-middle"
+                    role="status"
+                    aria-label="در حال دریافت قیمت"
+                  />
+                )}
+              </b>
               <span>تومان</span>
             </Link>
 
@@ -129,7 +145,17 @@ const TopNavbar = () => {
         <div className="sz-mobile-menu" id="sz-mobile-menu">
           <div className="sz-mobile-price">
             <span>هر گرم طلای آب‌شده</span>
-            <b>{priceText} تومان</b>
+            <b>
+              {hasPrice || !priceLoading ? (
+                `${priceText} تومان`
+              ) : (
+                <span
+                  className="inline-block h-3 w-20 rounded bg-current opacity-25 animate-pulse align-middle"
+                  role="status"
+                  aria-label="در حال دریافت قیمت"
+                />
+              )}
+            </b>
           </div>
           {links.map((l) => renderLink(l, true))}
           <Link

@@ -18,7 +18,7 @@ function formatGold(value) {
 export default function PriceTrade() {
   const router = useRouter();
   const loggedIn = useAuth();
-  const { price: livePrice } = useGoldPrice({ pollMs: 30000 });
+  const { price: livePrice, loading: priceLoading } = useGoldPrice({ pollMs: 30000 });
 
   const [mode, setMode] = useState("buy");
   const [gold, setGold] = useState("");
@@ -137,7 +137,18 @@ export default function PriceTrade() {
 
           <div className="note">
             <span>قیمت هر گرم</span>
-            <b>{price != null ? `${faNum(price)} تومان` : "در حال دریافت..."}</b>
+            <b>
+              {price != null ? (
+                `${faNum(price)} تومان`
+              ) : priceLoading ? (
+                <span className="inline-flex items-center gap-2" role="status" aria-label="در حال دریافت قیمت">
+                  <span className="inline-block h-3 w-20 rounded bg-current opacity-20 animate-pulse" />
+                  <span>در حال دریافت...</span>
+                </span>
+              ) : (
+                "در دسترس نیست"
+              )}
+            </b>
           </div>
           <p className="err" role="status">
             {err}

@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import { FaWallet, FaCoins, FaCreditCard, FaArrowRight, FaInfoCircle } from "react-icons/fa";
 import { Button } from "@/components/elements/button/Button";
 import Input from "@/components/elements/form/input/input";
-import API_CONFIG from "@/config/api";
+import { Skeleton } from "@/components/common/PriceValue";
+import { useGoldPrice } from "@/hooks/useGoldPrice";
 
 export default function SettlementPage() {
     const [token, setToken] = useState(null);
     const [user, setUser] = useState(null);
     const [dashboard, setDashboard] = useState(null);
-    const [goldPrice, setGoldPrice] = useState(null);
+    const { price: goldPrice, loading: priceLoading } = useGoldPrice({ pollMs: 15000 });
     const [bankCards, setBankCards] = useState([]);
     const [selectedCard, setSelectedCard] = useState('');
     const [settlementType, setSettlementType] = useState(''); // 'gold' or 'fiat'
@@ -49,43 +50,6 @@ export default function SettlementPage() {
         };
         fetchDashboard();
     }, [user?.id, token]);
-
-    // Fetch gold price
-    useEffect(() => {
-        const fetchPrice = async () => {
-            try {
-                // First try the API endpoint
-                const res = await fetch('/api/gold-price/current', { cache: 'no-store' });
-                if (!res.ok) {
-                    console.error('Failed to fetch gold price:', res.status);
-                    // Set fallback price immediately
-                    setGoldPrice(28150000);
-                    return;
-                }
-                const data = await res.json();
-                console.log('Gold price API response:', data);
-                
-                const price = Number(data.buyPrice || data.price || data);
-                console.log('Parsed price:', price);
-                
-                if (!isNaN(price) && price > 0) {
-                    setGoldPrice(price);
-                    console.log('Gold price set to:', price);
-                } else {
-                    console.error('Invalid gold price from API:', data);
-                    // Set fallback price
-                    setGoldPrice(28150000);
-                    console.log('Using fallback price: 28150000');
-                }
-            } catch (err) {
-                console.error('Error fetching gold price:', err);
-                // Set fallback price on error
-                setGoldPrice(28150000);
-                console.log('Using fallback price due to error: 28150000');
-            }
-        };
-        fetchPrice();
-    }, []);
 
     // Fetch bank cards
     useEffect(() => {
@@ -361,14 +325,20 @@ export default function SettlementPage() {
                                     حداکثر
                                 </button>
                             </div>
+                            {settlementType === 'gold' && amount && priceLoading && !goldPrice && (
+                                <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                                    <Skeleton className="h-4 w-24" />
+                                    در حال دریافت قیمت طلا...
+                                </div>
+                            )}
                             {settlementType === 'gold' && amount && calculateGoldValue() && (
                                 <div className="mt-2 text-sm text-slate-600">
                                     معادل: {calculateGoldValue()} تومان
                                 </div>
                             )}
-                            {settlementType === 'gold' && (!goldPrice || goldPrice <= 0) && (
+                            {settlementType === 'gold' && !priceLoading && (!goldPrice || goldPrice <= 0) && (
                                 <div className="mt-2 text-sm text-red-600">
-                                    ⚠️ قیمت طلا در دسترس نیست. لطفاً صفحه را رفرش کنید
+                                    قیمت طلا در دسترس نیست. لطفاً چند لحظه بعد دوباره تلاش کنید.
                                 </div>
                             )}
                             {settlementType === 'fiat' && (

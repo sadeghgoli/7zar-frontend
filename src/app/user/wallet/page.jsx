@@ -4,7 +4,8 @@ import { FaCoins, FaHistory, FaArrowUp, FaArrowDown, FaExchangeAlt } from "react
 import { BsCoin } from "react-icons/bs";
 import { IoWalletOutline } from "react-icons/io5";
 import Link from "next/link";
-import API_CONFIG from "@/config/api";
+import PriceValue from "@/components/common/PriceValue";
+import { useGoldPrice } from "@/hooks/useGoldPrice";
 
 export default function WalletPage() {
     const [activeTab, setActiveTab] = useState('gold');
@@ -14,7 +15,7 @@ export default function WalletPage() {
     const [fiatTransactions, setFiatTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [goldPrice, setGoldPrice] = useState(null);
+    const { price: goldPrice, loading: priceLoading } = useGoldPrice({ pollMs: 15000 });
 
     const formatNumber = (num) => {
         try { return new Intl.NumberFormat('fa-IR').format(num); } catch { return String(num); }
@@ -63,22 +64,7 @@ export default function WalletPage() {
         run();
     }, [token, user?.id]);
 
-    useEffect(() => {
-        // fetch live gold price (for top cards)
-        const baseUrl = API_CONFIG.baseUrl || 'http://localhost:3000';
-        const fetchPrice = async () => {
-            try {
-                const res = await fetch(`${baseUrl}/gold-price/current`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                const raw = data?.data?.price;
-                const num = Number(String(raw).replace(/[^0-9.-]/g, ''));
-                if (isFinite(num)) setGoldPrice(num);
-            } catch {}
-        };
-        fetchPrice();
-    }, []);
-    
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -145,7 +131,15 @@ export default function WalletPage() {
                                     </div>
                                     <div>
                                         <div className="text-sm text-white/80">قیمت فعلی طلای 18 عیار</div>
-                                        <div className="font-bold">{goldPrice ? formatNumber(goldPrice) : '-'} تومان</div>
+                                        <div className="font-bold">
+                                            <PriceValue
+                                                value={goldPrice}
+                                                loading={priceLoading}
+                                                unit="تومان"
+                                                skeletonClassName="h-5 w-28 bg-white/30"
+                                                spinnerClassName="text-white/80"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
@@ -267,7 +261,15 @@ export default function WalletPage() {
                                     </div>
                                     <div>
                                         <div className="text-sm text-white/80">قیمت فعلی طلای 18 عیار</div>
-                                        <div className="font-bold">{goldPrice ? formatNumber(goldPrice) : '-'} تومان</div>
+                                        <div className="font-bold">
+                                            <PriceValue
+                                                value={goldPrice}
+                                                loading={priceLoading}
+                                                unit="تومان"
+                                                skeletonClassName="h-5 w-28 bg-white/30"
+                                                spinnerClassName="text-white/80"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                                 <Link href="/user/trade" className="bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-bold hover:bg-white/90 transition-all text-center">
