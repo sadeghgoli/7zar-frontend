@@ -580,3 +580,42 @@ export function CtaSection() {
     </section>
   );
 }
+
+/* --------------------------------------------------------------- heritage */
+
+export function HeritageSection() {
+  return (
+    <section className="sec heritage-sec" id="heritage" aria-labelledby="heritage-title">
+      <div className="box">
+        <div className="heritage">
+          <div className="heritage-copy">
+            <span className="heritage-eyebrow">
+              <Icon name="shield" />
+              اصالت و اعتماد
+            </span>
+            <h2 className="heritage-title" id="heritage-title">
+              <span className="heritage-name">صادقی منش</span>
+              <span className="heritage-sub">با بیش از نیم قرن سابقه در صنعت طلا و جواهر</span>
+            </h2>
+            <div className="heritage-divider" aria-hidden="true">
+              <i />
+              <Icon name="star" />
+              <i />
+            </div>
+            <p className="heritage-text">
+              میراثی از اعتماد، اصالت و مهارت که نسل به نسل در خانواده صادقی منش حفظ شده است؛
+              پشتوانه‌ای برای آرامش خاطر شما در مسیر سرمایه‌گذاری روی طلا.
+            </p>
+          </div>
+
+          <div className="heritage-seal" aria-hidden="true">
+            <div className="heritage-seal-inner">
+              <strong>۵۰+</strong>
+              <span>سال تجربه</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -10,6 +10,7 @@ import {
   FaqSection,
   AppSection,
   CtaSection,
+  HeritageSection,
 } from "@/components/home/HomeSections";
 
 const webPageJsonLd = {
@@ -122,6 +123,7 @@ export default function Page() {
           <FaqSection />
           <AppSection />
           <CtaSection />
+          <HeritageSection />
         </div>
       </Layout>
     </>
