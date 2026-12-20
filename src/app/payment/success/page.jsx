@@ -13,6 +13,8 @@ export default function PaymentSuccessPage() {
         refNumber: '',
         cardNumber: '',
         paidAt: '',
+        purpose: '',
+        goldAmount: '',
     });
 
     useEffect(() => {
@@ -25,8 +27,12 @@ export default function PaymentSuccessPage() {
             refNumber: params.get('refNumber') || '',
             cardNumber: params.get('cardNumber') || '',
             paidAt: params.get('paidAt') || '',
+            purpose: params.get('purpose') || '',
+            goldAmount: params.get('goldAmount') || '',
         });
     }, []);
+
+    const isGoldPurchase = details.purpose === 'GOLD_PURCHASE';
 
     const formatNumber = (value) => {
         const num = Number(value);
@@ -58,8 +64,14 @@ export default function PaymentSuccessPage() {
                             <div className="w-20 h-20 bg-white rounded-full mx-auto flex items-center justify-center mb-4">
                                 <FaCheckCircle className="text-green-500 text-5xl" />
                             </div>
-                            <h1 className="text-2xl font-bold mb-2">پرداخت با موفقیت انجام شد</h1>
-                            <p className="text-green-100">مبلغ پرداختی به کیف پول تومانی شما اضافه شد.</p>
+                            <h1 className="text-2xl font-bold mb-2">
+                                {isGoldPurchase ? 'خرید طلا با موفقیت انجام شد' : 'پرداخت با موفقیت انجام شد'}
+                            </h1>
+                            <p className="text-green-100">
+                                {isGoldPurchase
+                                    ? 'مبلغ پرداختی تایید و طلای خریداری‌شده به کیف پول طلایی شما اضافه شد.'
+                                    : 'مبلغ پرداختی به کیف پول تومانی شما اضافه شد.'}
+                            </p>
                         </div>
 
                         {/* Payment details */}
@@ -71,7 +83,9 @@ export default function PaymentSuccessPage() {
                                 <div>
                                     <p className="text-green-800 font-bold">پرداخت تایید شد</p>
                                     <p className="text-green-700 text-sm">
-                                        تراکنش شما از طریق درگاه زیبال با موفقیت تایید و به حساب کاربری شما افزوده شد.
+                                        {isGoldPurchase
+                                            ? 'تراکنش شما از طریق درگاه زیبال تایید و مقدار طلای خریداری‌شده به کیف پول طلایی شما افزوده شد.'
+                                            : 'تراکنش شما از طریق درگاه زیبال با موفقیت تایید و به حساب کاربری شما افزوده شد.'}
                                     </p>
                                 </div>
                             </div>
@@ -93,6 +107,13 @@ export default function PaymentSuccessPage() {
                                     <span className="text-slate-500">تاریخ و ساعت</span>
                                     <span className="font-bold text-slate-800">{dateText} - {timeText}</span>
                                 </div>
+
+                                {details.goldAmount && (
+                                    <div className="flex justify-between pb-2 border-b border-slate-100">
+                                        <span className="text-slate-500">مقدار طلای خریداری‌شده</span>
+                                        <span className="font-bold text-slate-800">{formatNumber(details.goldAmount)} گرم</span>
+                                    </div>
+                                )}
 
                                 {details.orderId && (
                                     <div className="flex justify-between pb-2 border-b border-slate-100">
@@ -119,21 +140,23 @@ export default function PaymentSuccessPage() {
                             <div className="bg-[#b47d27]/5 p-4 rounded-lg mt-6">
                                 <p className="text-[#b47d27] font-bold mb-2">وضعیت کیف پول</p>
                                 <p className="text-slate-700 text-sm">
-                                    مبلغ واریزی در تراکنش‌های کیف پول تومانی شما ثبت شده است.
+                                    {isGoldPurchase
+                                        ? 'طلای خریداری‌شده در کیف پول طلایی شما ثبت شده و معامله خرید در تاریخچه تراکنش‌ها قرار گرفت.'
+                                        : 'مبلغ واریزی در تراکنش‌های کیف پول تومانی شما ثبت شده است.'}
                                 </p>
                             </div>
 
                             <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                                <Link href="/user/wallet" className="flex-1">
+                                <Link href={isGoldPurchase ? '/user/trade' : '/user/wallet'} className="flex-1">
                                     <Button classes="w-full py-3 font-bold bg-[#b47d27] text-white hover:bg-[#a06c1e] transition-all flex items-center justify-center gap-2">
                                         <FaWallet />
-                                        مشاهده کیف پول
+                                        {isGoldPurchase ? 'بازگشت به خرید و فروش طلا' : 'مشاهده کیف پول'}
                                     </Button>
                                 </Link>
-                                <Link href="/user/deposit-withdraw" className="flex-1">
+                                <Link href={isGoldPurchase ? '/user/wallet' : '/user/deposit-withdraw'} className="flex-1">
                                     <Button classes="w-full py-3 font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
                                         <FaHome />
-                                        بازگشت به واریز
+                                        {isGoldPurchase ? 'مشاهده کیف پول' : 'بازگشت به واریز'}
                                     </Button>
                                 </Link>
                             </div>

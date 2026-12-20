@@ -12,6 +12,8 @@ export default function PaymentFailurePage() {
         amount: '',
         status: '',
         errorMessage: 'پرداخت ناموفق بود یا توسط کاربر لغو شد',
+        purpose: '',
+        goldAmount: '',
     });
 
     useEffect(() => {
@@ -23,8 +25,12 @@ export default function PaymentFailurePage() {
             amount: params.get('amount') || '',
             status: params.get('status') || '',
             errorMessage: params.get('error') || 'پرداخت ناموفق بود یا توسط کاربر لغو شد',
+            purpose: params.get('purpose') || '',
+            goldAmount: params.get('goldAmount') || '',
         });
     }, []);
+
+    const isGoldPurchase = details.purpose === 'GOLD_PURCHASE';
 
     const formatNumber = (value) => {
         const num = Number(value);
@@ -43,7 +49,11 @@ export default function PaymentFailurePage() {
                                 <FaTimesCircle className="text-red-500 text-5xl" />
                             </div>
                             <h1 className="text-2xl font-bold mb-2">پرداخت ناموفق</h1>
-                            <p className="text-red-100">متاسفانه پرداخت شما با موفقیت انجام نشد</p>
+                            <p className="text-red-100">
+                                {isGoldPurchase
+                                    ? 'متاسفانه پرداخت خرید طلای شما انجام نشد و مبلغی به کیف پول شما اضافه نشد'
+                                    : 'متاسفانه پرداخت شما با موفقیت انجام نشد'}
+                            </p>
                         </div>
 
                         {/* Payment details */}
@@ -61,6 +71,13 @@ export default function PaymentFailurePage() {
                             <h2 className="text-xl font-bold mb-4 text-slate-800">اطلاعات پرداخت</h2>
 
                             <div className="space-y-4">
+                                {details.goldAmount && (
+                                    <div className="flex justify-between pb-2 border-b border-slate-100">
+                                        <span className="text-slate-500">مقدار طلای سفارش</span>
+                                        <span className="font-bold text-slate-800">{formatNumber(details.goldAmount)} گرم</span>
+                                    </div>
+                                )}
+
                                 {details.amount && (
                                     <div className="flex justify-between pb-2 border-b border-slate-100">
                                         <span className="text-slate-500">مبلغ پرداخت</span>
@@ -91,10 +108,10 @@ export default function PaymentFailurePage() {
                             </div>
 
                             <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                                <Link href="/user/deposit-withdraw" className="flex-1">
+                                <Link href={isGoldPurchase ? '/user/trade' : '/user/deposit-withdraw'} className="flex-1">
                                     <Button classes="w-full py-3 font-bold bg-[#b47d27] text-white hover:bg-[#a06c1e] transition-all flex items-center justify-center gap-2">
                                         <FaRedo />
-                                        تلاش مجدد برای پرداخت
+                                        {isGoldPurchase ? 'تلاش مجدد برای خرید طلا' : 'تلاش مجدد برای پرداخت'}
                                     </Button>
                                 </Link>
                                 <Link href="/user/wallet" className="flex-1">

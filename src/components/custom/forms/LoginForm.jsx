@@ -69,9 +69,108 @@ const LoginForm = () => {
     const [newPassword, setNewPassword] = useState('');
     const [repeatPassword, setRepeatPassword] = useState('');
     const [referralCode, setReferralCode] = useState('');
+    const [referralStatus, setReferralStatus] = useState(null);
+    const [referralChecking, setReferralChecking] = useState(false);
     const [forgotCode, setForgotCode] = useState('');
     const [forgotNewPassword, setForgotNewPassword] = useState('');
     const [forgotRepeatPassword, setForgotRepeatPassword] = useState('');
+
+    const toEnglishDigits = (s) => String(s || '')
+        .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+
+    const normalizeReferralInput = (raw) => {
+        let value = toEnglishDigits(raw).trim().replace(/[\s\u200c\u200f-]/g, '');
+        if (value.startsWith('+98')) value = '0' + value.slice(3);
+        if (value.startsWith('0098')) value = '0' + value.slice(4);
+        return /^\d{10}$/.test(value) ? value : value.toUpperCase();
+    };
+
+    const persistReferralCode = (code) => {
+        if (!code || typeof window === 'undefined') return;
+        localStorage.setItem('referralCode', code);
+        const secure = window.location.protocol === 'https:' ? '; secure' : '';
+        document.cookie = `referralCode=${encodeURIComponent(code)}; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax${secure}`;
+    };
+
+    const clearReferralCode = () => {
+        setReferralCode('');
+        setReferralStatus(null);
+        if (typeof window === 'undefined') return;
+        localStorage.removeItem('referralCode');
+        document.cookie = 'referralCode=; path=/; max-age=0; samesite=lax';
+    };
+
+    // Auto-detect referral code from URL (/login?ref=CODE) or stored cookie from /ref/CODE.
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const urlRef = params.get('ref') || '';
+        const cookieValue = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith('referralCode='))
+            ?.split('=')[1];
+        const storedRef = localStorage.getItem('referralCode') || '';
+        let detected = '';
+        try {
+            detected = decodeURIComponent(urlRef || cookieValue || storedRef || '');
+        } catch {
+            detected = urlRef || cookieValue || storedRef || '';
+        }
+        detected = normalizeReferralInput(detected).replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+        if (detected) {
+            setReferralCode(detected);
+            persistReferralCode(detected);
+        }
+        if (urlRef || params.get('signup') === '1' || params.get('tab') === 'signup') {
+            setActiveTab('signup');
+            setStep(1);
+            setSuccess('');
+            setError('');
+        }
+    }, []);
+
+    const handleReferralChange = (e) => {
+        const raw = e.target.value;
+        setReferralCode(raw);
+        setReferralStatus(null);
+        const normalized = normalizeReferralInput(raw).replace(/[^A-Za-z0-9]/g, '');
+        if (!normalized) {
+            if (typeof window !== "undefined") {
+                localStorage.removeItem("referralCode");
+                document.cookie = "referralCode=; path=/; max-age=0; samesite=lax";
+            }
+            return;
+        }
+        // Persist only complete invite codes / national IDs / legacy phones
+        if (/^\d{10}$/.test(normalized) || /^\d{11}$/.test(normalized) || /^[A-Z0-9]{4,20}$/.test(normalized)) {
+            persistReferralCode(normalized);
+        }
+    };
+
+    const checkReferralCode = async () => {
+        const normalized = normalizeReferralInput(referralCode).replace(/[^A-Za-z0-9]/g, '');
+        if (!normalized) { setReferralStatus(null); return; }
+        setReferralChecking(true);
+        try {
+            const isNationalId = /^\d{10}$/.test(normalized);
+            const res = await fetch('/api/auth/referral/resolve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(isNationalId ? { nationalId: normalized } : { code: normalized }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.valid) {
+                setReferralStatus({ valid: true, message: `کد معرف تایید شد: ${data.referrerName}` });
+            } else {
+                setReferralStatus({ valid: false, message: data.message || 'کد معرف نامعتبر است' });
+            }
+        } catch {
+            setReferralStatus(null);
+        } finally {
+            setReferralChecking(false);
+        }
+    };
 
     const normalizeIranPhone = (input) => {
         if (!input) return '';
@@ -192,17 +291,27 @@ const LoginForm = () => {
         // اعتبارسنجی کد ملی در فرانت: اگر وارد شده ولی 10 رقمی نیست، ارسال نکن
         const nationalCodeValid = !nationalCode || /^\d{10}$/.test(nationalCode);
         if (!nationalCodeValid) { toast.error('کد ملی باید 10 رقم باشد'); return; }
+        const cleanedReferral = normalizeReferralInput(referralCode).replace(/[^A-Za-z0-9]/g, '');
         const payload = {
             phoneNumber: normalized,
             password: newPassword,
             firstName,
             lastName,
             ...(nationalCode ? { nationalId: nationalCode } : {}),
-            ...(referralCode ? { referralCode } : {}),
+            ...(cleanedReferral
+                ? /^\d{10}$/.test(cleanedReferral)
+                    ? { referrerNationalId: cleanedReferral }
+                    : { referralCode: cleanedReferral }
+                : {}),
         };
         const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await res.json();
-        if (res.ok && data.success) { toast.success('ثبت‌نام انجام شد'); setActiveTab('login'); setStep(1); }
+        if (res.ok && data.success) {
+            toast.success('ثبت‌نام انجام شد');
+            clearReferralCode();
+            setActiveTab('login');
+            setStep(1);
+        }
         else { toast.error(data.message || 'خطا در ثبت‌نام'); }
     });
 
@@ -351,14 +460,25 @@ const LoginForm = () => {
                     if (!newPassword || newPassword.length < 8) { toast.error('رمز عبور حداقل 8 کاراکتر'); return; }
                     if (newPassword !== repeatPassword) { toast.error('تکرار رمز عبور مطابقت ندارد'); return; }
                     const normalized = normalizeIranPhone(phoneNumber);
-                    if (nationalCode && !/^\d{10}$/.test(nationalCode)) { toast.error('کد ملی باید 10 رقم باشد'); return; }
+                    const normalizedNationalCode = toEnglishDigits(nationalCode).replace(/[^0-9]/g, '');
+                    if (nationalCode && !/^\d{10}$/.test(normalizedNationalCode)) { toast.error('کد ملی باید 10 رقم باشد'); return; }
+                    const cleanedReferral = normalizeReferralInput(referralCode).replace(/[^A-Za-z0-9]/g, '');
+                    if (cleanedReferral && !/^\d{10}$/.test(cleanedReferral) && !/^\d{11}$/.test(cleanedReferral) && !/^[A-Z0-9]{4,20}$/.test(cleanedReferral)) {
+                        toast.error('کد معرف نامعتبر است؛ کد دعوت یا کد ملی ۱۰ رقمی را وارد کنید');
+                        setReferralStatus({ valid: false, message: 'کد معرف نامعتبر است؛ کد دعوت یا کد ملی ۱۰ رقمی را وارد کنید' });
+                        return;
+                    }
                     const payload = {
                         phoneNumber: normalized,
                         password: newPassword,
                         firstName,
                         lastName,
-                        ...(nationalCode ? { nationalId: nationalCode } : {}),
-                        ...(referralCode ? { referralCode } : {}),
+                        ...(normalizedNationalCode ? { nationalId: normalizedNationalCode } : {}),
+                        ...(cleanedReferral
+                            ? /^\d{10}$/.test(cleanedReferral)
+                                ? { referrerNationalId: cleanedReferral }
+                                : { referralCode: cleanedReferral }
+                            : {}),
                     };
                     const res = await fetch('/api/auth/register', {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -366,11 +486,14 @@ const LoginForm = () => {
                     });
                     const data = await res.json();
                     if (res.ok && data.success) {
-                        toast.success('ثبت‌نام انجام شد.');
+                        toast.success(data.referralApplied ? 'ثبت‌نام انجام شد و کد معرف شما ثبت شد.' : 'ثبت‌نام انجام شد.');
+                        clearReferralCode();
                         setActiveTab('login');
                         setStep(1);
+                        setSuccess('حساب کاربری ایجاد شد؛ اکنون می‌توانید وارد شوید.');
                     } else {
                         toast.error(data.message || 'خطا در ثبت‌نام');
+                        setError(data.message || 'خطا در ثبت‌نام');
                     }
                 }
             }
@@ -600,17 +723,35 @@ const LoginForm = () => {
                         />
                         </div>
                     </div>
-                    <div className="relative mb-6">
+                    <div className="relative mb-2">
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
                             <FaUserAlt />
                         </div>
                         <Input 
                             size={'lg'} 
-                            placeholder="کد معرف (اختیاری)"
+                            placeholder="کد معرف یا کد ملی معرف (اختیاری)"
                             classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
                             value={referralCode}
-                            onChange={(e) => setReferralCode(e.target.value)}
+                            onChange={handleReferralChange}
+                            onBlur={checkReferralCode}
                         />
+                    </div>
+                    <div className="mb-6 min-h-[1.25rem] text-xs">
+                        {referralChecking ? (
+                            <span className="text-slate-500">در حال بررسی کد معرف...</span>
+                        ) : referralStatus ? (
+                            <span className={referralStatus.valid ? 'text-green-600' : 'text-red-500'}>
+                                {referralStatus.message}
+                            </span>
+                        ) : referralCode ? (
+                            <span className="text-slate-500">
+                                {/^\d{10}$/.test(normalizeReferralInput(referralCode).replace(/[^A-Za-z0-9]/g, ''))
+                                    ? 'کد ملی معرف شناسایی شد و به عنوان معرفی با کد ملی ثبت می‌شود.'
+                                    : 'کد دعوت معرف شناسایی شد.'}
+                            </span>
+                        ) : (
+                            <span className="text-slate-400">کد دعوت دریافتی یا کد ملی معرف را وارد کنید.</span>
+                        )}
                     </div>
                     <div className="relative mb-6">
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">

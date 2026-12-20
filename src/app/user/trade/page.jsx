@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import {
     FaChartLine,
@@ -56,6 +55,8 @@ export default function TradePage() {
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    // Buy flow can pay directly through Zibal without a pre-charged wallet.
+    const [paymentMethod, setPaymentMethod] = useState('gateway');
 
     // Shared live price: same source/state as the top price bar, refreshed in
     // the background (server updates Zarbaha at most once every 300s).
@@ -87,13 +88,23 @@ export default function TradePage() {
     const fiatBalanceNum = userFiatBalance != null ? Number(userFiatBalance) : null;
     const goldBalanceNum = userGoldBalance != null ? Number(userGoldBalance) : null;
 
-    const insufficientFiat =
+    const walletInsufficient =
         isBuy && hasPrice && baseAmount > 0 && fiatBalanceNum != null && fiatBalanceNum < buyTotal;
-    const fiatShortfall = insufficientFiat ? buyTotal - fiatBalanceNum : 0;
+    const fiatShortfall = walletInsufficient ? buyTotal - fiatBalanceNum : 0;
+
+    const usingGateway = isBuy && paymentMethod === 'gateway';
+    const insufficientFiat = isBuy && paymentMethod === 'wallet' && walletInsufficient;
 
     const insufficientGold =
         !isBuy && goldAmountNum > 0 && goldBalanceNum != null && goldAmountNum > goldBalanceNum;
     const goldShortfall = insufficientGold ? goldAmountNum - goldBalanceNum : 0;
+
+    // If the user selected wallet payment but the balance is not enough, fall back to gateway.
+    useEffect(() => {
+        if (isBuy && paymentMethod === 'wallet' && walletInsufficient) {
+            setPaymentMethod('gateway');
+        }
+    }, [isBuy, paymentMethod, walletInsufficient]);
 
     const changePct = changePercent != null ? Number(changePercent) : null;
     const hasChange = changePct != null && Number.isFinite(changePct);
@@ -230,8 +241,8 @@ export default function TradePage() {
             setError("لطفاً مبلغ تومانی را وارد کنید.");
             return false;
         }
-        if (isBuy && insufficientFiat) {
-            setError("موجودی کیف پول تومانی برای این خرید کافی نیست.");
+        if (isBuy && paymentMethod === 'wallet' && insufficientFiat) {
+            setError("موجودی کیف پول تومانی برای این خرید کافی نیست؛ لطفاً پرداخت از درگاه را انتخاب کنید.");
             return false;
         }
         if (!isBuy && insufficientGold) {
@@ -259,6 +270,7 @@ export default function TradePage() {
         setConfirmOpen(false);
         setIsProcessing(true);
         setError(null);
+        let redirectingToGateway = false;
 
         try {
             const tradeData = {
@@ -266,6 +278,31 @@ export default function TradePage() {
                 fiatAmount: baseAmount,
                 goldPrice: price,
             };
+
+            // Direct gateway purchase: no wallet balance required, order persisted then redirected.
+            if (isBuy && paymentMethod === 'gateway') {
+                const res = await fetch(`/api/users/${user.id}/trade/buy-gold/gateway`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ goldAmount: goldAmountNum }),
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data?.message || data?.error || "خطا در اتصال به درگاه پرداخت");
+                }
+                if (!data?.paymentUrl) {
+                    throw new Error("لینک پرداخت از درگاه دریافت نشد");
+                }
+
+                setSuccess("در حال انتقال به درگاه پرداخت آنلاین...");
+                redirectingToGateway = true;
+                window.location.assign(data.paymentUrl);
+                return;
+            }
 
             const endpoint = isBuy ? "buy-gold" : "sell-gold";
             const res = await fetch(`/api/users/${user.id}/trade/${endpoint}`, {
@@ -300,7 +337,9 @@ export default function TradePage() {
             console.error("Trade error:", err);
             setError(err.message || "خطا در انجام معامله");
         } finally {
-            setIsProcessing(false);
+            if (!redirectingToGateway) {
+                setIsProcessing(false);
+            }
         }
     };
 
@@ -372,9 +411,9 @@ export default function TradePage() {
                             "—"
                         )}
                     </span>
-                    <Link href="/user/deposit-withdraw" className="text-[#b47d27] font-bold hover:underline">
-                        افزایش موجودی
-                    </Link>
+                    <span className="text-[#b47d27] font-bold">
+                        پرداخت آنلاین از درگاه بدون نیاز به شارژ کیف پول
+                    </span>
                 </>
             ) : (
                 <span>
@@ -426,27 +465,23 @@ export default function TradePage() {
 
     const insufficientWarning = (
         <>
-            {insufficientFiat && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3" role="alert">
-                    <div className="rounded-full bg-amber-100 p-2 text-amber-600 shrink-0">
-                        <FaExclamationTriangle />
+            {isBuy && walletInsufficient && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 flex items-start gap-3" role="status">
+                    <div className="rounded-full bg-blue-100 p-2 text-blue-600 shrink-0">
+                        <FaInfoCircle />
                     </div>
                     <div className="flex-1 space-y-1">
-                        <p className="font-bold text-amber-800">موجودی کیف پول تومانی کافی نیست</p>
-                        <p className="text-sm text-amber-700 leading-6">
-                            موجودی شما: {faNum(Math.round(fiatBalanceNum))} تومان
-                            <span className="mx-1">·</span>
-                            مبلغ مورد نیاز: {faNum(buyTotal)} تومان
+                        <p className="font-bold text-blue-800">پرداخت مستقیم از درگاه پرداخت</p>
+                        <p className="text-sm text-blue-700 leading-6">
+                            موجودی کیف پول تومانی شما ({faNum(Math.round(fiatBalanceNum))} تومان) برای این خرید کافی نیست؛
+                            مبلغ مورد نیاز ({faNum(buyTotal)} تومان) مستقیماً از درگاه پرداخت آنلاین دریافت می‌شود و پس از
+                            پرداخت، طلا به کیف پول طلایی شما اضافه می‌شود.
                         </p>
-                        <p className="text-sm text-amber-700 leading-6">
-                            کمبود موجودی: <span className="font-bold">{faNum(fiatShortfall)} تومان</span>
-                        </p>
-                        <Link
-                            href="/user/deposit-withdraw"
-                            className="inline-flex items-center gap-1.5 mt-2 text-sm font-bold text-amber-800 underline underline-offset-4 hover:text-amber-900"
-                        >
-                            افزایش موجودی کیف پول
-                        </Link>
+                        {fiatShortfall > 0 && (
+                            <p className="text-xs text-blue-600">
+                                کمبود موجودی کیف پول: {faNum(fiatShortfall)} تومان (نیازی به شارژ نیست)
+                            </p>
+                        )}
                     </div>
                 </div>
             )}
@@ -615,6 +650,60 @@ export default function TradePage() {
                                 </div>
                             </div>
 
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-2">
+                                    روش پرداخت
+                                </label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPaymentMethod("gateway")}
+                                        className={`text-right rounded-xl border p-4 transition-all ${
+                                            paymentMethod === "gateway"
+                                                ? "border-[#b47d27] bg-[#b47d27]/5 ring-1 ring-[#b47d27]/30"
+                                                : "border-slate-200 bg-white hover:border-slate-300"
+                                        }`}
+                                        aria-pressed={paymentMethod === "gateway"}
+                                    >
+                                        <div className="flex items-center gap-2 font-bold text-slate-800">
+                                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${paymentMethod === "gateway" ? "border-[#b47d27]" : "border-slate-300"}`}>
+                                                {paymentMethod === "gateway" && <span className="w-2 h-2 rounded-full bg-[#b47d27]" />}
+                                            </span>
+                                            پرداخت آنلاین از درگاه
+                                        </div>
+                                        <p className="mt-2 text-xs text-slate-500 leading-5">
+                                            بدون نیاز به موجودی کیف پول؛ انتقال مستقیم به درگاه امن پرداخت. مبلغ نهایی در درگاه بر اساس قیمت لحظه‌ای سرور محاسبه می‌شود.
+                                        </p>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setPaymentMethod("wallet")}
+                                        disabled={fiatBalanceNum == null || walletInsufficient}
+                                        className={`text-right rounded-xl border p-4 transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
+                                            paymentMethod === "wallet"
+                                                ? "border-[#b47d27] bg-[#b47d27]/5 ring-1 ring-[#b47d27]/30"
+                                                : "border-slate-200 bg-white hover:border-slate-300"
+                                        }`}
+                                        aria-pressed={paymentMethod === "wallet"}
+                                    >
+                                        <div className="flex items-center gap-2 font-bold text-slate-800">
+                                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${paymentMethod === "wallet" ? "border-[#b47d27]" : "border-slate-300"}`}>
+                                                {paymentMethod === "wallet" && <span className="w-2 h-2 rounded-full bg-[#b47d27]" />}
+                                            </span>
+                                            پرداخت از کیف پول تومانی
+                                        </div>
+                                        <p className="mt-2 text-xs text-slate-500 leading-5">
+                                            {fiatBalanceNum == null
+                                                ? "در حال دریافت موجودی کیف پول..."
+                                                : walletInsufficient
+                                                    ? `موجودی کافی نیست (${faNum(Math.round(fiatBalanceNum))} تومان)`
+                                                    : `موجودی قابل استفاده: ${faNum(Math.round(fiatBalanceNum))} تومان`}
+                                        </p>
+                                    </button>
+                                </div>
+                            </div>
+
                             {balanceHint}
 
                             {summaryBox}
@@ -627,7 +716,7 @@ export default function TradePage() {
                                 >
                                     <span className="inline-flex items-center justify-center gap-2">
                                         {isProcessing && <FaSpinner className="animate-spin" />}
-                                        {isProcessing ? "در حال پردازش..." : "خرید طلا"}
+                                        {isProcessing ? "در حال پردازش..." : isBuy ? (usingGateway ? "خرید و پرداخت آنلاین" : "خرید طلا") : "خرید طلا"}
                                     </span>
                                 </Button>
                             </div>
@@ -742,6 +831,19 @@ export default function TradePage() {
                                 <span className="text-slate-500">مقدار طلا:</span>
                                 <span className="font-bold text-slate-800">{formatGoldDisplay(goldAmountNum)}</span>
                             </div>
+                            {isBuy && (
+                                <div className="flex justify-between gap-3">
+                                    <span className="text-slate-500">روش پرداخت:</span>
+                                    <span className={`font-bold ${usingGateway ? "text-[#b47d27]" : "text-slate-800"}`}>
+                                        {usingGateway ? "درگاه پرداخت آنلاین (زیبال)" : "کیف پول تومانی"}
+                                    </span>
+                                </div>
+                            )}
+                            {usingGateway && (
+                                <p className="text-xs text-slate-500 leading-6">
+                                    مبلغ نهایی بر اساس قیمت لحظه‌ای سرور محاسبه و در درگاه پرداخت نمایش داده می‌شود؛ پس از پرداخت موفق، طلا به کیف پول طلایی شما اضافه می‌شود.
+                                </p>
+                            )}
                             <div className="flex justify-between gap-3">
                                 <span className="text-slate-500">قیمت هر گرم:</span>
                                 <span className="font-bold text-slate-800">{faNum(Math.round(price))} تومان</span>
@@ -788,7 +890,15 @@ export default function TradePage() {
                                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#b47d27] py-3 font-bold text-white hover:bg-[#a06c1e] transition-colors disabled:opacity-60"
                             >
                                 {isProcessing && <FaSpinner className="animate-spin" />}
-                                {isProcessing ? "در حال پردازش..." : isBuy ? "تأیید و پرداخت" : "تأیید و فروش"}
+                                {isProcessing
+                                    ? usingGateway
+                                        ? "در حال انتقال به درگاه..."
+                                        : "در حال پردازش..."
+                                    : isBuy
+                                        ? usingGateway
+                                            ? "تأیید و پرداخت آنلاین"
+                                            : "تأیید و پرداخت از کیف پول"
+                                        : "تأیید و فروش"}
                             </button>
                         </div>
                     </div>
