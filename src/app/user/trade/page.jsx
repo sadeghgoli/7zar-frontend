@@ -29,6 +29,18 @@ const sanitizeGoldInput = (raw) => {
 
 const sanitizeTomanInput = (raw) => fa2en(raw).replace(/[^0-9]/g, "");
 
+// نمایش مبلغ تومانی با جداکننده هزارگان (مثلاً 1,250,000) برای خوانایی بهتر
+const formatTomanInput = (raw) => {
+    const digits = sanitizeTomanInput(raw).replace(/^0+(?=\d)/, "");
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+const parseTomanInput = (raw) => {
+    const digits = sanitizeTomanInput(raw);
+    return digits ? parseFloat(digits) : 0;
+};
+
 const trimGold = (value) => {
     if (!Number.isFinite(value) || value <= 0) return "";
     // Keep enough precision that a Toman-entered amount always rounds back to
@@ -74,7 +86,7 @@ export default function TradePage() {
     }, [goldAmount]);
 
     const fiatAmountNum = useMemo(() => {
-        const value = parseFloat(fa2en(fiatAmount));
+        const value = parseTomanInput(fiatAmount);
         return Number.isFinite(value) && value > 0 ? value : 0;
     }, [fiatAmount]);
 
@@ -162,14 +174,14 @@ export default function TradePage() {
         lastAppliedPriceRef.current = price;
 
         if (lastEdited.current === "fiat") {
-            const toman = parseFloat(fiatAmount);
+            const toman = parseTomanInput(fiatAmount);
             if (Number.isFinite(toman) && toman > 0) {
                 setGoldAmount(trimGold(toman / price));
             }
         } else {
             const grams = parseFloat(goldAmount);
             if (Number.isFinite(grams) && grams > 0) {
-                setFiatAmount(String(Math.round(grams * price)));
+                setFiatAmount(formatTomanInput(String(Math.round(grams * price))));
             }
         }
     }, [hasPrice, price, goldAmount, fiatAmount]);
@@ -192,7 +204,7 @@ export default function TradePage() {
 
         if (hasPrice) {
             const grams = parseFloat(clean);
-            setFiatAmount(Number.isFinite(grams) && grams > 0 ? String(Math.round(grams * price)) : "");
+            setFiatAmount(Number.isFinite(grams) && grams > 0 ? formatTomanInput(String(Math.round(grams * price))) : "");
         } else if (!clean) {
             setFiatAmount("");
         }
@@ -201,7 +213,7 @@ export default function TradePage() {
     const handleFiatAmountChange = (e) => {
         const clean = sanitizeTomanInput(e.target.value);
         lastEdited.current = "fiat";
-        setFiatAmount(clean);
+        setFiatAmount(clean ? formatTomanInput(clean) : "");
         setError(null);
         setSuccess(null);
 
