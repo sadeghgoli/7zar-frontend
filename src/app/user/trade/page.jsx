@@ -71,7 +71,7 @@ export default function TradePage() {
     const [paymentMethod, setPaymentMethod] = useState('gateway');
 
     // Shared live price: same source/state as the top price bar, refreshed in
-    // the background (server updates Zarbaha at most once every 300s).
+    // the background (server updates Zarbaha at most once every 600s).
     const { price, changePercent, loading: priceLoading } = useGoldPrice({ pollMs: 15000 });
     const hasPrice = Number.isFinite(price) && price > 0;
 

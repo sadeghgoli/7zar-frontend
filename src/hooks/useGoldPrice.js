@@ -25,7 +25,7 @@ async function fetchJson(url, timeoutMs = 8000) {
  * browser never fires duplicate /api/gold-price requests for the same price
  * and the top bar, trade page, wallet, etc. always show the exact same number.
  *
- * Source: /api/gold-price/current (same backend price that updates every 300s).
+ * Source: /api/gold-price/current (same backend price that updates every 600s).
  * While no price is available yet, it retries quickly (2s → 4s → 8s → 15s)
  * instead of waiting for the next 15s poll, so the price appears almost
  * instantly after a cold start.
