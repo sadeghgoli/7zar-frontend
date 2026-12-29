@@ -41,7 +41,8 @@ const UserAside = ({ closeMobileSidebar }) => {
 
     const handleLogout = () => {
         try {
-            document.cookie = "userToken=; path=/; max-age=0; samesite=strict";
+            const secure = window.location.protocol === 'https:' ? '; secure' : '';
+            document.cookie = `userToken=; path=/; max-age=0; samesite=lax${secure}`;
             localStorage.removeItem('user');
         } catch {}
         try {

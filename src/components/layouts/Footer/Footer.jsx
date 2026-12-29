@@ -90,9 +90,21 @@ const Footer = () => {
                 مجوز فعالیت
               </div>
               <div className="sz-badge">
-                <i>
-                  <Icon name="shield" />
-                </i>
+                <a
+                  className="sz-enamad"
+                  referrerPolicy="origin"
+                  target="_blank"
+                  href="https://trustseal.enamad.ir/?id=7510258&Code=lgqhZeE2cWSMK0jCqrUpbApC7zSD4WUX"
+                  aria-label="نماد اعتماد الکترونیکی (اینماد)"
+                >
+                  <img
+                    referrerPolicy="origin"
+                    src="https://trustseal.enamad.ir/logo.aspx?id=7510258&Code=lgqhZeE2cWSMK0jCqrUpbApC7zSD4WUX"
+                    alt=""
+                    style={{ cursor: "pointer" }}
+                    code="lgqhZeE2cWSMK0jCqrUpbApC7zSD4WUX"
+                  />
+                </a>
                 نماد اعتماد
               </div>
             </div>

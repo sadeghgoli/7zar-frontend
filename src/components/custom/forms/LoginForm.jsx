@@ -1,18 +1,54 @@
 "use client";
 import Input from "@/components/elements/form/input/input";
-import {Button} from "@/components/elements/button/Button";
-import Title from "@/components/elements/title/Title";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId, cloneElement } from "react";
 import { useRouter } from "next/navigation";
+import { toFaDigits } from "@/lib/format";
 import toast from "react-hot-toast";
 import { FaLock, FaPhoneAlt, FaUserAlt, FaCheck, FaSpinner } from "react-icons/fa";
 import { BsCoin } from "react-icons/bs";
 // Fix icon issue by importing directly
 import { IconContext } from "react-icons";
 
+const AuthField = ({ label, icon, hint, children }) => {
+    const id = useId();
+    return (
+        <div className="sz-auth-field">
+            <label className="sz-auth-label" htmlFor={id}>{label}</label>
+            <div className="sz-auth-input-wrap">
+                {icon ? <span className="sz-auth-ic" aria-hidden="true">{icon}</span> : null}
+                {cloneElement(children, { id })}
+            </div>
+            {hint ? <div className="sz-auth-hint">{hint}</div> : null}
+        </div>
+    );
+};
+
+const AuthSubmit = ({
+    loading,
+    loadingText = "لطفاً صبر کنید...",
+    children,
+    disabled,
+    type = "submit",
+    onClick,
+}) => (
+    <button
+        type={type}
+        className="sz-auth-submit"
+        disabled={loading || disabled}
+        onClick={onClick}
+    >
+        {loading ? (
+            <>
+                <FaSpinner className="animate-spin" />
+                {loadingText}
+            </>
+        ) : children}
+    </button>
+);
+
 const LoginForm = () => {
     // Set global icon context for all icons in this component
-    const iconStyle = { color: '#b47d27', size: '1.2em' };
+    const iconStyle = { color: 'var(--gold)', size: '1em' };
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('login');
     const [step, setStep] = useState(1);
@@ -27,6 +63,7 @@ const LoginForm = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [expiredNotice, setExpiredNotice] = useState(false);
     const [countdown, setCountdown] = useState(0);
     // countdown effect (ticks every second)
     useEffect(() => {
@@ -128,6 +165,9 @@ const LoginForm = () => {
             setSuccess('');
             setError('');
         }
+        if (params.get('expired') === '1') {
+            setExpiredNotice(true);
+        }
     }, []);
 
     const handleReferralChange = (e) => {
@@ -203,12 +243,19 @@ const LoginForm = () => {
 
     const saveSessionAndRedirect = (data) => {
         if (!data?.accessToken) return;
-        const maxAge = 7 * 24 * 60 * 60;
+        const fallbackMaxAge = 30 * 24 * 60 * 60;
+        const serverMaxAge = Number(data.expiresIn);
+        const maxAge = Number.isFinite(serverMaxAge) && serverMaxAge > 0
+            ? Math.floor(serverMaxAge)
+            : fallbackMaxAge;
         const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; secure' : '';
         document.cookie = `userToken=${data.accessToken}; path=/; max-age=${maxAge}; samesite=lax${secure}`;
         if (data.user) {
             localStorage.setItem('user', JSON.stringify(data.user));
         }
+        try {
+            window.dispatchEvent(new Event('sz-auth'));
+        } catch {}
         const requestedNext = typeof window !== 'undefined'
             ? new URLSearchParams(window.location.search).get('next')
             : null;
@@ -229,7 +276,7 @@ const LoginForm = () => {
         if (!isValidIranMobile(normalized)) { toast.error('شماره موبایل معتبر نیست'); return; }
         const res = await fetch('/api/auth/check-phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phoneNumber: normalized }) });
         const data = await res.json();
-        if (res.ok && data.exists) { setStep(2); setSuccess('رمز عبور خود را وارد کنید'); toast.success('شماره تأیید شد؛ رمز عبور را وارد کنید'); }
+        if (res.ok && data.exists) { setStep(2); setSuccess(''); toast.success('شماره تأیید شد؛ رمز عبور را وارد کنید'); }
         else { toast.error('این شماره ثبت نشده است. لطفاً ثبت‌نام کنید.'); setActiveTab('signup'); setStep(1); }
     });
 
@@ -348,6 +395,7 @@ const LoginForm = () => {
         if (submitLock.current) return;
         submitLock.current = true;
         setIsLoading(true);
+        setExpiredNotice(false);
         setError("");
         setSuccess("");
         
@@ -370,7 +418,7 @@ const LoginForm = () => {
                     const data = await res.json();
                     if (res.ok && data.exists) {
                         setStep(2);
-                        setSuccess('رمز عبور خود را وارد کنید');
+                        setSuccess('');
                     } else {
                         toast.error('این شماره ثبت نشده است. لطفاً ثبت‌نام کنید.');
                         setActiveTab('signup');
@@ -506,519 +554,461 @@ const LoginForm = () => {
         }
     };
 
-    const renderLoginForm = () => {
-        if (step === 1) {
+    const renderForgotFlow = () => {
+        if (forgotStep === 1) {
             return (
-                <>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaPhoneAlt />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="شماره تلفن خود را وارد نمایید" 
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
+                <div className="sz-auth-form">
+                    <p className="sz-auth-note">شماره موبایل خود را برای بازیابی رمز وارد کنید.</p>
+                    <AuthField label="شماره موبایل" icon={<FaPhoneAlt />}>
+                        <Input
+                            size="lg"
+                            placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                            inputMode="tel"
+                            autoComplete="tel"
                             value={phoneNumber}
                             onChange={handlePhoneChange}
                         />
-                        {phoneError && (
-                            <div className="mt-1 text-xs text-red-500">{phoneError}</div>
-                        )}
-                    </div>
-                    <Button 
-                        type={"submit"}
-                        classes={'p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all disabled:opacity-50 flex items-center justify-center gap-2'}
-                        disabled={isLoading || !isValidIranMobile(normalizeIranPhone(phoneNumber))}
+                    </AuthField>
+                    {phoneError && <div className="sz-auth-hint is-error">{phoneError}</div>}
+                    <AuthSubmit
+                        type="button"
+                        loading={isLoading}
+                        loadingText="در حال ارسال..."
+                        onClick={onForgotInitiate}
                     >
-                        {isLoading && <FaSpinner className="animate-spin" />}
-                        {isLoading ? 'در حال بررسی...' : 'شروع ورود'}
-                    </Button>
-                </>
-            );
-        } else if (step === 2) {
-            return (
-                <>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaLock />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="رمز عبور خود را وارد کنید" 
-                            type="password"
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                            value={loginPassword}
-                            onChange={(e) => setLoginPassword(e.target.value)}
-                        />
-                    </div>
-                    <div className="flex justify-between mb-6">
-                        <button 
-                            type="button" 
-                            className="text-sm text-[#b47d27] hover:underline"
-                            onClick={() => setStep(1)}
+                        ارسال کد بازیابی
+                    </AuthSubmit>
+                    <div className="sz-auth-row sz-auth-row-center">
+                        <button
+                            type="button"
+                            className="sz-auth-link"
+                            onClick={() => { setForgotStep(0); setError(""); setSuccess(""); }}
                         >
-                            تغییر شماره تلفن
+                            بازگشت به ورود
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        if (forgotStep === 2) {
+            return (
+                <div className="sz-auth-form">
+                    <p className="sz-auth-note">کد بازیابی به شماره {toFaDigits(phoneNumber)} ارسال شد.</p>
+                    <AuthField label="کد تایید" icon={<FaLock />}>
+                        <Input
+                            size="lg"
+                            placeholder="کد پیامک‌شده"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            value={forgotCode}
+                            onChange={(e) => setForgotCode(e.target.value)}
+                        />
+                    </AuthField>
+                    <div className="sz-auth-row">
+                        <button type="button" className="sz-auth-link" onClick={() => setForgotStep(1)}>
+                            تغییر شماره
                         </button>
                         <button
                             type="button"
-                            className="text-sm text-[#b47d27] hover:underline"
-                            onClick={() => { setForgotStep(1); setStep(1); }}
+                            className={`sz-auth-link ${countdown > 0 || isLoading ? "is-disabled" : ""}`}
+                            disabled={countdown > 0 || isLoading}
+                            onClick={onForgotInitiate}
+                        >
+                            {countdown > 0 ? `ارسال مجدد (${formatCountdown(countdown)})` : "ارسال مجدد کد"}
+                        </button>
+                    </div>
+                    <AuthSubmit
+                        type="button"
+                        loading={isLoading}
+                        loadingText="در حال بررسی..."
+                        onClick={onForgotVerify}
+                    >
+                        تایید کد
+                    </AuthSubmit>
+                    <div className="sz-auth-row sz-auth-row-center">
+                        <button
+                            type="button"
+                            className="sz-auth-link"
+                            onClick={() => { setForgotStep(0); setError(""); setSuccess(""); }}
+                        >
+                            بازگشت به ورود
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="sz-auth-form">
+                <p className="sz-auth-note">رمز عبور جدید خود را وارد کنید.</p>
+                <AuthField label="رمز عبور جدید" icon={<FaLock />}>
+                    <Input
+                        size="lg"
+                        type="password"
+                        placeholder="حداقل ۸ کاراکتر"
+                        autoComplete="new-password"
+                        value={forgotNewPassword}
+                        onChange={(e) => setForgotNewPassword(e.target.value)}
+                    />
+                </AuthField>
+                <AuthField label="تکرار رمز عبور جدید" icon={<FaLock />}>
+                    <Input
+                        size="lg"
+                        type="password"
+                        placeholder="تکرار رمز عبور"
+                        autoComplete="new-password"
+                        value={forgotRepeatPassword}
+                        onChange={(e) => setForgotRepeatPassword(e.target.value)}
+                    />
+                </AuthField>
+                <AuthSubmit
+                    type="button"
+                    loading={isLoading}
+                    loadingText="در حال ثبت..."
+                    onClick={onForgotComplete}
+                >
+                    ثبت رمز جدید
+                </AuthSubmit>
+                <div className="sz-auth-row sz-auth-row-center">
+                    <button
+                        type="button"
+                        className="sz-auth-link"
+                        onClick={() => { setForgotStep(0); setError(""); setSuccess(""); }}
+                    >
+                        بازگشت به ورود
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
+    const renderLoginForm = () => {
+        if (forgotStep > 0) return renderForgotFlow();
+
+        if (step === 1) {
+            return (
+                <div className="sz-auth-form">
+                    <AuthField label="شماره موبایل" icon={<FaPhoneAlt />}>
+                        <Input
+                            size="lg"
+                            placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            value={phoneNumber}
+                            onChange={handlePhoneChange}
+                        />
+                    </AuthField>
+                    {phoneError && <div className="sz-auth-hint is-error">{phoneError}</div>}
+                    <AuthSubmit loading={isLoading} loadingText="در حال بررسی...">
+                        ادامه
+                    </AuthSubmit>
+                </div>
+            );
+        }
+
+        if (step === 2) {
+            return (
+                <div className="sz-auth-form">
+                    <AuthField label="رمز عبور" icon={<FaLock />}>
+                        <Input
+                            size="lg"
+                            type="password"
+                            placeholder="رمز عبور خود را وارد کنید"
+                            autoComplete="current-password"
+                            value={loginPassword}
+                            onChange={(e) => setLoginPassword(e.target.value)}
+                        />
+                    </AuthField>
+                    <div className="sz-auth-row">
+                        <button
+                            type="button"
+                            className="sz-auth-link"
+                            onClick={() => { setStep(1); setLoginPassword(""); setError(""); setSuccess(""); }}
+                        >
+                            تغییر شماره
+                        </button>
+                        <button
+                            type="button"
+                            className="sz-auth-link"
+                            onClick={() => { setForgotStep(1); setStep(1); setError(""); setSuccess(""); }}
                         >
                             فراموشی رمز عبور؟
                         </button>
                     </div>
-                    <Button 
-                        type={"submit"}
-                        classes={`p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : ''} flex items-center justify-center gap-2`}
-                        disabled={isLoading}
-                    >
-                        {isLoading && <FaSpinner className="animate-spin" />}
-                        {isLoading ? 'در حال تأیید...' : 'تأیید رمز عبور'}
-                    </Button>
-                </>
-            );
-        } else if (step === 3) {
-            return (
-                <>
-                    <div className="text-sm text-slate-600 mb-4">
-                        کد تایید به شماره {phoneNumber} ارسال شد.
-                    </div>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaLock />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="کد تایید را وارد نمایید" 
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                            value={loginCode}
-                            onChange={(e) => setLoginCode(e.target.value)}
-                        />
-                    </div>
-                    <div className="flex justify-between mb-6">
-                        <button 
-                            type="button" 
-                            className="text-sm text-[#b47d27] hover:underline"
-                            onClick={() => setStep(1)}
-                        >
-                            تغییر شماره تلفن
-                        </button>
-                        <button 
-                            type="button" 
-                            className={`text-sm text-[#b47d27] hover:underline ${countdown > 0 || resendLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            disabled={countdown > 0 || resendLoading}
-                            onClick={handleResendCode}
-                        >
-                            {resendLoading ? 'در حال ارسال...' : countdown > 0 ? `ارسال مجدد کد (${formatCountdown(countdown)})` : 'ارسال مجدد کد'}
-                        </button>
-                    </div>
-                    <Button 
-                        type={"button"}
-                        classes={`p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : ''} flex items-center justify-center gap-2`}
-                        disabled={isLoading}
-                        onClick={onLoginVerifyCode}
-                    >
-                        {isLoading && <FaSpinner className="animate-spin" />}
-                        {isLoading ? 'در حال تأیید...' : 'تأیید کد و ورود'}
-                    </Button>
-                </>
+                    <AuthSubmit loading={isLoading} loadingText="در حال ورود...">
+                        ورود به حساب
+                    </AuthSubmit>
+                </div>
             );
         }
+
+        return (
+            <div className="sz-auth-form">
+                <p className="sz-auth-note">کد تایید به شماره {toFaDigits(phoneNumber)} ارسال شد.</p>
+                <AuthField label="کد تایید" icon={<FaLock />}>
+                    <Input
+                        size="lg"
+                        placeholder="کد پیامک‌شده"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        value={loginCode}
+                        onChange={(e) => setLoginCode(e.target.value)}
+                    />
+                </AuthField>
+                <div className="sz-auth-row">
+                    <button
+                        type="button"
+                        className="sz-auth-link"
+                        onClick={() => { setStep(1); setLoginCode(""); setError(""); setSuccess(""); }}
+                    >
+                        تغییر شماره
+                    </button>
+                    <button
+                        type="button"
+                        className={`sz-auth-link ${countdown > 0 || resendLoading ? "is-disabled" : ""}`}
+                        disabled={countdown > 0 || resendLoading}
+                        onClick={handleResendCode}
+                    >
+                        {resendLoading
+                            ? "در حال ارسال..."
+                            : countdown > 0
+                                ? `ارسال مجدد (${formatCountdown(countdown)})`
+                                : "ارسال مجدد کد"}
+                    </button>
+                </div>
+                <AuthSubmit
+                    type="button"
+                    loading={isLoading}
+                    loadingText="در حال تایید..."
+                    onClick={onLoginVerifyCode}
+                >
+                    تایید کد و ورود
+                </AuthSubmit>
+            </div>
+        );
     };
 
     const renderSignupForm = () => {
         if (step === 1) {
             return (
-                <>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaPhoneAlt />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="شماره تلفن خود را وارد نمایید" 
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
+                <div className="sz-auth-form">
+                    <AuthField label="شماره موبایل" icon={<FaPhoneAlt />}>
+                        <Input
+                            size="lg"
+                            placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                            inputMode="tel"
+                            autoComplete="tel"
                             value={phoneNumber}
-                            onChange={(e) => setPhoneNumber(e.target.value)}
+                            onChange={handlePhoneChange}
                         />
-                    </div>
-                    <Button 
-                        type={"submit"}
-                        classes={`p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? 'در حال ارسال...' : 'دریافت کد تایید'}
-                    </Button>
-                </>
+                    </AuthField>
+                    <AuthSubmit loading={isLoading} loadingText="در حال ارسال...">
+                        دریافت کد تایید
+                    </AuthSubmit>
+                </div>
             );
-        } else if (step === 2) {
+        }
+
+        if (step === 2) {
             return (
-                <>
-                    <div className="text-sm text-slate-600 mb-4">
-                        کد تایید به شماره {phoneNumber} ارسال شد.
-                    </div>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaLock />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="کد تایید را وارد نمایید" 
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
+                <div className="sz-auth-form">
+                    <p className="sz-auth-note">کد تایید به شماره {toFaDigits(phoneNumber)} ارسال شد.</p>
+                    <AuthField label="کد تایید" icon={<FaLock />}>
+                        <Input
+                            size="lg"
+                            placeholder="کد پیامک‌شده"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
                             value={signupCode}
                             onChange={(e) => setSignupCode(e.target.value)}
                         />
-                    </div>
-                    <div className="flex justify-between mb-6">
-                        <button 
-                            type="button" 
-                            className="text-sm text-[#b47d27] hover:underline"
-                            onClick={() => setStep(1)}
-                        >
-                            تغییر شماره تلفن
+                    </AuthField>
+                    <div className="sz-auth-row">
+                        <button type="button" className="sz-auth-link" onClick={() => setStep(1)}>
+                            تغییر شماره
                         </button>
-                        <button 
-                            type="button" 
-                            className={`text-sm text-[#b47d27] hover:underline ${countdown > 0 || resendLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                            onClick={handleResendCode}
+                        <button
+                            type="button"
+                            className={`sz-auth-link ${countdown > 0 || resendLoading ? "is-disabled" : ""}`}
                             disabled={countdown > 0 || resendLoading}
+                            onClick={handleResendCode}
                         >
-                            {resendLoading ? 'در حال ارسال...' : countdown > 0 ? `ارسال مجدد کد (${formatCountdown(countdown)})` : 'ارسال مجدد کد'}
+                            {resendLoading
+                                ? "در حال ارسال..."
+                                : countdown > 0
+                                    ? `ارسال مجدد (${formatCountdown(countdown)})`
+                                    : "ارسال مجدد کد"}
                         </button>
                     </div>
-                    <Button 
-                        type={"submit"}
-                        classes={'p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all'}
-                    >
+                    <AuthSubmit loading={isLoading} loadingText="در حال بررسی...">
                         تایید و ادامه
-                    </Button>
-                </>
+                    </AuthSubmit>
+                </div>
             );
-        } else {
-            return (
-                <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                        <div className="relative">
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                                <FaUserAlt />
-                            </div>
-                            <Input 
-                                size={'lg'} 
-                                placeholder="نام"
-                                classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                value={firstName}
-                                onChange={(e) => setFirstName(e.target.value)}
-                            />
-                        </div>
-                        <div className="relative">
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaUserAlt />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                                placeholder="نام خانوادگی"
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                value={lastName}
-                                onChange={(e) => setLastName(e.target.value)}
+        }
+
+        return (
+            <div className="sz-auth-form">
+                <div className="sz-auth-grid">
+                    <AuthField label="نام" icon={<FaUserAlt />}>
+                        <Input
+                            size="lg"
+                            placeholder="نام"
+                            autoComplete="given-name"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
                         />
-                        </div>
-                    </div>
-                    <div className="relative mb-2">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaUserAlt />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="کد معرف یا کد ملی معرف (اختیاری)"
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                            value={referralCode}
-                            onChange={handleReferralChange}
-                            onBlur={checkReferralCode}
+                    </AuthField>
+                    <AuthField label="نام خانوادگی" icon={<FaUserAlt />}>
+                        <Input
+                            size="lg"
+                            placeholder="نام خانوادگی"
+                            autoComplete="family-name"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
                         />
-                    </div>
-                    <div className="mb-6 min-h-[1.25rem] text-xs">
-                        {referralChecking ? (
-                            <span className="text-slate-500">در حال بررسی کد معرف...</span>
+                    </AuthField>
+                </div>
+
+                <AuthField label="کد ملی (اختیاری)" icon={<FaCheck />}>
+                    <Input
+                        size="lg"
+                        placeholder="۱۰ رقم"
+                        inputMode="numeric"
+                        value={nationalCode}
+                        onChange={(e) => setNationalCode(e.target.value)}
+                    />
+                </AuthField>
+
+                <AuthField
+                    label="کد معرف (اختیاری)"
+                    icon={<FaUserAlt />}
+                    hint={
+                        referralChecking ? (
+                            "در حال بررسی کد معرف..."
                         ) : referralStatus ? (
-                            <span className={referralStatus.valid ? 'text-green-600' : 'text-red-500'}>
+                            <span className={referralStatus.valid ? "is-ok" : "is-error"}>
                                 {referralStatus.message}
                             </span>
                         ) : referralCode ? (
-                            <span className="text-slate-500">
-                                {/^\d{10}$/.test(normalizeReferralInput(referralCode).replace(/[^A-Za-z0-9]/g, ''))
-                                    ? 'کد ملی معرف شناسایی شد و به عنوان معرفی با کد ملی ثبت می‌شود.'
-                                    : 'کد دعوت معرف شناسایی شد.'}
-                            </span>
-                        ) : (
-                            <span className="text-slate-400">کد دعوت دریافتی یا کد ملی معرف را وارد کنید.</span>
-                        )}
-                    </div>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaCheck />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="کد ملی" 
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                            value={nationalCode}
-                            onChange={(e) => setNationalCode(e.target.value)}
-                        />
-                    </div>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaLock />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="رمز عبور"
+                            "کد معرف ثبت شد."
+                        ) : null
+                    }
+                >
+                    <Input
+                        size="lg"
+                        placeholder="کد دعوت یا کد ملی معرف"
+                        value={referralCode}
+                        onChange={handleReferralChange}
+                        onBlur={checkReferralCode}
+                    />
+                </AuthField>
+
+                <div className="sz-auth-grid">
+                    <AuthField label="رمز عبور" icon={<FaLock />}>
+                        <Input
+                            size="lg"
                             type="password"
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
+                            placeholder="حداقل ۸ کاراکتر"
+                            autoComplete="new-password"
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                         />
-                    </div>
-                    <div className="relative mb-6">
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                            <FaLock />
-                        </div>
-                        <Input 
-                            size={'lg'} 
-                            placeholder="تکرار رمز عبور"
+                    </AuthField>
+                    <AuthField label="تکرار رمز عبور" icon={<FaLock />}>
+                        <Input
+                            size="lg"
                             type="password"
-                            classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
+                            placeholder="تکرار رمز عبور"
+                            autoComplete="new-password"
                             value={repeatPassword}
                             onChange={(e) => setRepeatPassword(e.target.value)}
                         />
-                    </div>
-                    <div className="text-xs text-slate-500 mb-6">
-                        با ثبت‌نام در سون زر، <a href="#" className="text-[#b47d27] hover:underline">قوانین و مقررات</a> سایت را می‌پذیرم.
-                    </div>
-                    <Button 
-                        type={"submit"}
-                        classes={'p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all'}
-                    >
-                        ثبت‌نام و ایجاد حساب
-                    </Button>
-                </>
-            );
-        }
+                    </AuthField>
+                </div>
+
+                <p className="sz-auth-terms">
+                    با ثبت‌نام، <a href="/terms" target="_blank" rel="noreferrer">قوانین و مقررات</a> سون زر را می‌پذیرم.
+                </p>
+
+                <AuthSubmit loading={isLoading} loadingText="در حال ثبت‌نام...">
+                    ثبت‌نام و ایجاد حساب
+                </AuthSubmit>
+            </div>
+        );
     };
 
     return (
         <IconContext.Provider value={iconStyle}>
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
-            <div className="flex flex-col md:flex-row">
-                {/* Gold-themed side panel */}
-                <div className="md:w-1/2 bg-gradient-to-br from-[#b47d27] to-[#d4a04f] p-8 text-white relative">
-                    <div className="absolute top-0 left-0 w-full h-full opacity-10">
-                        <div className="absolute top-10 left-10 w-20 h-20 rounded-full border-8 border-white"></div>
-                        <div className="absolute bottom-40 right-10 w-16 h-16 rounded-full border-4 border-white"></div>
-                        <div className="absolute bottom-20 left-20 w-12 h-12 rounded-full border-2 border-white"></div>
-                    </div>
-                    
-                    <div className="relative z-10">
-                        <div className="flex items-center mb-8">
-                            <BsCoin className="text-4xl text-yellow-200 mr-3" />
-                            <h2 className="text-2xl font-bold">سون زر</h2>
-                        </div>
-                        
-                        <h3 className="text-3xl font-bold mb-6">به دنیای سرمایه‌گذاری طلا خوش آمدید</h3>
-                        
-                        <p className="mb-8 text-white/80">
-                            با سون زر، امن‌ترین و آسان‌ترین راه برای سرمایه‌گذاری در بازار طلا را تجربه کنید. بدون نیاز به نگهداری فیزیکی، با هر مبلغی که می‌خواهید سرمایه‌گذاری کنید.
-                        </p>
-                        
-                        <div className="space-y-4">
-                            <div className="flex items-center">
-                                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3">
-                                    <FaCheck className="text-yellow-200" />
-                                </div>
-                                <p>امنیت بالا و تضمین اصالت طلا</p>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3">
-                                    <FaCheck className="text-yellow-200" />
-                                </div>
-                                <p>معاملات آنی و بدون محدودیت زمانی</p>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3">
-                                    <FaCheck className="text-yellow-200" />
-                                </div>
-                                <p>کارمزد پایین و شفافیت در معاملات</p>
-                            </div>
-                        </div>
+            <div className="sz-auth-card">
+                <div className="sz-auth-head">
+                    <span className="sz-auth-mark" aria-hidden="true">
+                        <BsCoin />
+                    </span>
+                    <div>
+                        <div className="sz-auth-brand">سون زر</div>
+                        <h1 className="sz-auth-title">
+                            {activeTab === "login" ? "ورود به حساب کاربری" : "ساخت حساب کاربری"}
+                        </h1>
                     </div>
                 </div>
-                
-                {/* Form side */}
-                <div className="md:w-1/2 p-8">
-                    <div className="mb-8">
-                        <div className="flex border-b">
-                            <button 
-                                className={`pb-2 px-4 text-lg font-bold ${activeTab === 'login' ? 'border-b-2 border-[#b47d27] text-[#b47d27]' : 'text-slate-400'}`}
-                                onClick={() => {setActiveTab('login'); setStep(1);}}
-                            >
-                                ورود
-                            </button>
-                            <button 
-                                className={`pb-2 px-4 text-lg font-bold ${activeTab === 'signup' ? 'border-b-2 border-[#b47d27] text-[#b47d27]' : 'text-slate-400'}`}
-                                onClick={() => {setActiveTab('signup'); setStep(1);}}
-                            >
-                                ثبت‌نام
-                            </button>
-                        </div>
-                    </div>
-                    
-                           <form onSubmit={handleSubmit} noValidate>
-                        {error && (
-                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm text-center">
-                                {error}
-                            </div>
-                        )}
-                        {success && (
-                            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-4 text-sm text-center">
-                                {success}
-                            </div>
-                        )}
-                        {activeTab === 'login' ? (
-                            <>
-                                <div className="mb-6">
-                                    <h3 className="text-xl font-bold mb-2">خوش آمدید</h3>
-                                    <p className="text-slate-600">
-                                        برای ورود به حساب کاربری خود، شماره تلفن همراه خود را وارد کنید.
-                                    </p>
-                                </div>
-                                {forgotStep ? (
-                                    <>
-                                        {forgotStep === 1 && (
-                                            <>
-                                                <div className="relative mb-6">
-                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                                                        <FaPhoneAlt />
-                                                    </div>
-                                                    <Input
-                                                        size={'lg'}
-                                                        placeholder="شماره تلفن خود را وارد نمایید"
-                                                        classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                                        value={phoneNumber}
-                                                        onChange={(e) => setPhoneNumber(e.target.value)}
-                                                    />
-                                                </div>
-                                                <Button
-                                                    type={"button"}
-                                                    classes={`p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all disabled:opacity-50 flex items-center justify-center gap-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                    onClick={onForgotInitiate}
-                                                    disabled={isLoading}
-                                                >
-                                                    {isLoading ? <FaSpinner className="animate-spin" /> : null}
-                                                    {isLoading ? 'در حال ارسال...' : 'ارسال کد بازیابی'}
-                                                </Button>
-                                            </>
-                                        )}
-                                        {forgotStep === 2 && (
-                                            <>
-                                                <div className="text-sm text-slate-600 mb-4">
-                                                    کد بازیابی به شماره {phoneNumber} ارسال شد.
-                                                </div>
-                                                <div className="relative mb-6">
-                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                                                        <FaLock />
-                                                    </div>
-                                                    <Input
-                                                        size={'lg'}
-                                                        placeholder="کد تایید را وارد نمایید"
-                                                        classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                                        value={forgotCode}
-                                                        onChange={(e) => setForgotCode(e.target.value)}
-                                                    />
-                                                </div>
-                                                <div className="flex justify-between mb-2">
-                                                    <button
-                                                        type="button"
-                                                        className="text-sm text-[#b47d27] hover:underline"
-                                                        onClick={() => { setForgotStep(1); }}
-                                                    >
-                                                        تغییر شماره تلفن
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className={`text-sm text-[#b47d27] hover:underline ${countdown > 0 || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                        disabled={countdown > 0 || isLoading}
-                                                        onClick={onForgotInitiate}
-                                                    >
-                                                        {countdown > 0 ? `ارسال مجدد کد (${formatCountdown(countdown)})` : 'ارسال مجدد کد'}
-                                                    </button>
-                                                </div>
-                                                <Button
-                                                    type={"button"}
-                                                    classes={'p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all disabled:opacity-50'}
-                                                    onClick={onForgotVerify}
-                                                    disabled={isLoading}
-                                                >
-                                                    تایید کد
-                                                </Button>
-                                            </>
-                                        )}
-                                        {forgotStep === 3 && (
-                                            <>
-                                                <div className="relative mb-6">
-                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                                                        <FaLock />
-                                                    </div>
-                                                    <Input
-                                                        size={'lg'}
-                                                        placeholder="رمز عبور جدید"
-                                                        type="password"
-                                                        classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                                        value={forgotNewPassword}
-                                                        onChange={(e) => setForgotNewPassword(e.target.value)}
-                                                    />
-                                                </div>
-                                                <div className="relative mb-6">
-                                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 z-20 pointer-events-none flex items-center justify-center">
-                                                        <FaLock />
-                                                    </div>
-                                                    <Input
-                                                        size={'lg'}
-                                                        placeholder="تکرار رمز عبور"
-                                                        type="password"
-                                                        classes="pr-10 border-[#b47d27]/30 focus:border-[#b47d27]"
-                                                        value={forgotRepeatPassword}
-                                                        onChange={(e) => setForgotRepeatPassword(e.target.value)}
-                                                    />
-                                                </div>
-                                                <Button
-                                                    type={"button"}
-                                                    classes={'p-3 mt-3 font-bold w-full bg-gradient-to-r from-[#b47d27] to-[#d4a04f] text-white hover:from-[#a06c1e] hover:to-[#c29142] transition-all disabled:opacity-50'}
-                                                    onClick={onForgotComplete}
-                                                    disabled={isLoading}
-                                                >
-                                                    ثبت رمز جدید
-                                                </Button>
-                                            </>
-                                        )}
-                                    </>
-                                ) : (
-                                    renderLoginForm()
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                <div className="mb-6">
-                                    <h3 className="text-xl font-bold mb-2">ایجاد حساب کاربری</h3>
-                                    <p className="text-slate-600">
-                                        برای ثبت‌نام و ایجاد حساب کاربری، اطلاعات خود را وارد کنید.
-                                    </p>
-                                </div>
-                                {renderSignupForm()}
-                            </>
-                        )}
-                    </form>
+
+                <div className="sz-auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "login"}
+                        className={`sz-auth-tab${activeTab === "login" ? " is-active" : ""}`}
+                        onClick={() => {
+                            setActiveTab("login");
+                            setStep(1);
+                            setForgotStep(0);
+                            setExpiredNotice(false);
+                            setError("");
+                            setSuccess("");
+                        }}
+                    >
+                        ورود
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === "signup"}
+                        className={`sz-auth-tab${activeTab === "signup" ? " is-active" : ""}`}
+                        onClick={() => {
+                            setActiveTab("signup");
+                            setStep(1);
+                            setForgotStep(0);
+                            setExpiredNotice(false);
+                            setError("");
+                            setSuccess("");
+                        }}
+                    >
+                        ثبت‌نام
+                    </button>
                 </div>
+
+                {expiredNotice && !error && (
+                    <div className="sz-auth-alert is-warn" role="status">
+                        نشست شما منقضی شده است؛ لطفاً دوباره وارد شوید.
+                    </div>
+                )}
+                {error && (
+                    <div className="sz-auth-alert is-error" role="alert">
+                        {error}
+                    </div>
+                )}
+                {success && (
+                    <div className="sz-auth-alert is-ok" role="status">
+                        {success}
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit} noValidate>
+                    {activeTab === "login" ? renderLoginForm() : renderSignupForm()}
+                </form>
             </div>
-        </div>
         </IconContext.Provider>
     );
 };
