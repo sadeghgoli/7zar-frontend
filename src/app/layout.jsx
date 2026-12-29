@@ -3,7 +3,6 @@ import "@/styles/sunzar.css";
 import "@/styles/sunzar-home.css";
 import { Toaster } from "react-hot-toast";
 import MaintenanceGate from "@/components/system/MaintenanceGate";
-import AnnouncementModal from "@/components/system/AnnouncementModal";
 import { IconSprite } from "@/components/sunzar/Icons";
 
 export const metadata = {
@@ -91,10 +90,7 @@ export default function RootLayout({ children }) {
             },
           }}
         />
-        <MaintenanceGate>
-          {children}
-          <AnnouncementModal />
-        </MaintenanceGate>
+        <MaintenanceGate>{children}</MaintenanceGate>
       </body>
     </html>
   );
