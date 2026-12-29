@@ -2,6 +2,7 @@
 import Head from "next/head";
 import TopNavigationProvider from "@/components/layouts/top-navigation/TopNavigationProvider";
 import Footer from "@/components/layouts/Footer/Footer";
+import MobileBottomNav from "@/components/layouts/mobile-bottom-nav/MobileBottomNav";
 import { usePathname } from "next/navigation";
 
 const siteTitle = process.env.NEXT_PUBLIC_SITE_NAME;
@@ -56,6 +57,7 @@ const Layout = ({
                 {children}
             </main>
             <Footer />
+            <MobileBottomNav />
         </div>
     )
 }

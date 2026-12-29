@@ -186,7 +186,7 @@
 @media (max-width: 899px) {
   .sz-home .copy {
     align-items: flex-end;
-    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
   }
   .sz-home .copy::before {
     content: "";

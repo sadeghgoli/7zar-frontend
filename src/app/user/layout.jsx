@@ -2,6 +2,7 @@
 import TopNavigationProvider from "@/components/layouts/top-navigation/TopNavigationProvider";
 import Container from "@/components/elements/container/Container";
 import UserAside from "@/components/asides/UserAside";
+import MobileBottomNav from "@/components/layouts/mobile-bottom-nav/MobileBottomNav";
 import { useState, useEffect } from "react";
 
 export default function UserLayout({ children }) {
@@ -27,7 +28,7 @@ export default function UserLayout({ children }) {
 			<TopNavigationProvider />
 
 			{/* Mobile sidebar toggle button */}
-			<div className="lg:hidden fixed bottom-6 right-6 z-40">
+			<div className="sz-user-fab lg:hidden fixed right-4 z-[86]">
 				<button
 					type="button"
 					onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
@@ -51,7 +52,7 @@ export default function UserLayout({ children }) {
 				<Container>
 					<div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
 						{/* Sidebar - desktop always visible, mobile conditionally visible */}
-						<div className={`sidebar-container lg:block ${isMobileSidebarOpen ? 'fixed inset-0 z-30 bg-black/50' : 'hidden'}`}>
+						<div className={`sidebar-container lg:block ${isMobileSidebarOpen ? 'fixed inset-0 z-[85] bg-black/50' : 'hidden'}`}>
 							<div className={`sz-user-card rounded-2xl overflow-hidden lg:w-auto lg:h-auto ${isMobileSidebarOpen ? 'fixed right-0 top-0 bottom-0 w-64 z-40' : ''}`}>
 								<UserAside closeMobileSidebar={() => setIsMobileSidebarOpen(false)} />
 							</div>
@@ -66,6 +67,8 @@ export default function UserLayout({ children }) {
 					</div>
 				</Container>
 			</div>
+
+			<MobileBottomNav />
 		</div>
 	);
 }
