@@ -16,7 +16,11 @@ import PriceValue, { Skeleton } from "@/components/common/PriceValue";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 import { fa2en, faNum } from "@/lib/format";
 
-const MIN_GOLD_AMOUNT = 0.1;
+// ۱ گرم طلا = ۱۰۰۰ سوت؛ حداقل خرید ۱۰ سوت معادل ۰٫۰۱ گرم است.
+const SOT_PER_GRAM = 1000;
+const MIN_BUY_SOT = 10;
+const MIN_BUY_GOLD_AMOUNT = MIN_BUY_SOT / SOT_PER_GRAM;
+const MIN_SELL_GOLD_AMOUNT = 0.1;
 const BUY_COMMISSION_RATE = 0.01; // 1% کارمزد خرید
 const BUY_GATEWAY_FEE = 10000; // هزینه ثابت درگاه پرداخت (تومان)
 const SELL_COMMISSION_RATE = 0.005; // 0.5% کارمزد فروش
@@ -74,6 +78,7 @@ export default function TradePage() {
     // the background (server updates Zarbaha at most once every 600s).
     const { price, changePercent, loading: priceLoading } = useGoldPrice({ pollMs: 15000 });
     const hasPrice = Number.isFinite(price) && price > 0;
+    const minBuyToman = hasPrice ? Math.round(MIN_BUY_GOLD_AMOUNT * price) : null;
 
     const lastEdited = useRef("gold");
     const lastAppliedPriceRef = useRef(null);
@@ -245,8 +250,16 @@ export default function TradePage() {
             setError("لطفاً مقدار طلا را وارد کنید.");
             return false;
         }
-        if (goldAmountNum < MIN_GOLD_AMOUNT) {
-            setError("حداقل مقدار خرید/فروش ۰٫۱ گرم است.");
+        if (isBuy && goldAmountNum < MIN_BUY_GOLD_AMOUNT) {
+            setError(
+                minBuyToman != null
+                    ? `حداقل مقدار خرید ${faNum(MIN_BUY_SOT)} سوت (۰٫۰۱ گرم) معادل ${faNum(minBuyToman)} تومان است.`
+                    : `حداقل مقدار خرید ${faNum(MIN_BUY_SOT)} سوت (۰٫۰۱ گرم) است.`
+            );
+            return false;
+        }
+        if (!isBuy && goldAmountNum < MIN_SELL_GOLD_AMOUNT) {
+            setError("حداقل مقدار فروش ۰٫۱ گرم است.");
             return false;
         }
         if (!fiatAmountNum || fiatAmountNum <= 0) {
@@ -634,8 +647,18 @@ export default function TradePage() {
                                         </div>
                                     </div>
                                     <p className="mt-1 text-xs text-slate-500">
-                                        حداقل مقدار خرید: ۰٫۱ گرم
-                                        {!hasPrice && priceLoading ? " · در حال دریافت قیمت..." : ""}
+                                        حداقل مقدار خرید: {faNum(MIN_BUY_SOT)} سوت (۰٫۰۱ گرم)
+                                        {minBuyToman != null ? (
+                                            <>
+                                                {" "}· معادل{" "}
+                                                <span className="font-bold text-[#b47d27]">
+                                                    {faNum(minBuyToman)} تومان
+                                                </span>{" "}
+                                                با قیمت روز
+                                            </>
+                                        ) : priceLoading ? (
+                                            " · در حال دریافت قیمت..."
+                                        ) : null}
                                     </p>
                                 </div>
 
