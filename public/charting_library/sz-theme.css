@@ -1,0 +1,113 @@
+/* Sonzar custom styling for the TradingView Charting Library */
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn/Vazirmatn-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC,
+    U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF,
+    U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32,
+    U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B,
+    U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D,
+    U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77,
+    U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3,
+    U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn/Vazirmatn-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/Vazirmatn/Vazirmatn-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --------------------------------------------------------------------------
+   Theme tokens used by TradingView's chart chrome (toolbar, scales, menus).
+   Values mirror Sunzar's design tokens from src/styles/sunzar.css so the
+   embedded chart blends with the rest of the user panel.
+   -------------------------------------------------------------------------- */
+:root {
+  --tv-color-pane-background: #ffffff;
+  --tv-color-platform-background: #ffffff;
+  --tv-color-toolbar-button-text: #6b6657;
+  --tv-color-toolbar-button-text-hover: #17150f;
+  --tv-color-toolbar-button-text-active: #a8760f;
+  --tv-color-toolbar-button-text-active-hover: #8a5f0a;
+  --tv-color-toolbar-button-background-hover: #efede8;
+  --tv-color-toolbar-button-background-expanded: #efede8;
+  --tv-color-toolbar-divider-background: rgba(23, 21, 15, 0.14);
+  --tv-color-item-active-text: #ffffff;
+  --tv-color-toolbar-toggle-button-background-active: #a8760f;
+  --tv-color-toolbar-toggle-button-background-active-hover: #8a5f0a;
+  --tv-color-toolbar-save-layout-loader: #a8760f;
+  --tv-color-list-item-button-background: #ffffff;
+  --tv-color-list-item-button-background-hover: #efede8;
+  --tv-list-item-button-background-hover-color: #efede8;
+  --tv-dialog-tabs-separator-color: rgba(23, 21, 15, 0.14);
+  --tv-horizontal-scroll-fade-color: #ffffff;
+  --tv-tabs-slider-text-color: #17150f;
+  --tv-spinner-color: #a8760f;
+}
+
+html.theme-dark {
+  --tv-color-pane-background: #1c1a14;
+  --tv-color-platform-background: #1c1a14;
+  --tv-color-toolbar-button-text: #a59d88;
+  --tv-color-toolbar-button-text-hover: #f5f0e3;
+  --tv-color-toolbar-button-text-active: #e6b64f;
+  --tv-color-toolbar-button-text-active-hover: #f0c465;
+  --tv-color-toolbar-button-background-hover: #27251d;
+  --tv-color-toolbar-button-background-expanded: #27251d;
+  --tv-color-toolbar-divider-background: rgba(245, 240, 227, 0.14);
+  --tv-color-item-active-text: #1b1406;
+  --tv-color-toolbar-toggle-button-background-active: #e6b64f;
+  --tv-color-toolbar-toggle-button-background-active-hover: #f0c465;
+  --tv-color-toolbar-save-layout-loader: #e6b64f;
+  --tv-color-list-item-button-background: #1c1a14;
+  --tv-color-list-item-button-background-hover: #27251d;
+  --tv-list-item-button-background-hover-color: #27251d;
+  --tv-dialog-tabs-separator-color: rgba(245, 240, 227, 0.14);
+  --tv-horizontal-scroll-fade-color: #1c1a14;
+  --tv-tabs-slider-text-color: #f5f0e3;
+  --tv-spinner-color: #e6b64f;
+}
+
+/* Page, pane and pane-border colors (some are hard-coded in TV's own CSS). */
+html.theme-light body,
+html.theme-light .chart-page {
+  background-color: #ffffff;
+}
+html.theme-dark body,
+html.theme-dark .chart-page {
+  background-color: #1c1a14;
+}
+html.theme-light .chart-page .chart-container-border {
+  background-color: #ffffff !important;
+}
+html.theme-dark .chart-page .chart-container-border {
+  background-color: #1c1a14 !important;
+}
+
+/* Persian UI font (icons in the library are SVG, so this is safe). */
+html body,
+html body button,
+html body input,
+html body select,
+html body textarea {
+  font-family: "Vazirmatn", "Vazir", Tahoma, sans-serif !important;
+}

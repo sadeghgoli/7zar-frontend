@@ -1449,6 +1449,243 @@ button {
   }
 }
 
+/* ---------- Price analysis (user panel) ---------- */
+.sz-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sz-analysis-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sz-analysis-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent);
+}
+.sz-analysis-title {
+  margin: 12px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--fg);
+  line-height: 1.5;
+}
+.sz-analysis-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.9;
+}
+.sz-analysis-quote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gold) 14%, var(--card)),
+    var(--card) 62%
+  );
+  border: 1px solid color-mix(in srgb, var(--gold) 24%, var(--card-line));
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--gold) 10%, transparent);
+}
+.sz-analysis-quote-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+.sz-analysis-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sz-analysis-price {
+  font-size: clamp(1.6rem, 3.4vw, 2.15rem);
+  font-weight: 900;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.sz-analysis-unit {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.sz-analysis-chg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.sz-analysis-chg.is-up {
+  color: var(--ok);
+}
+.sz-analysis-chg.is-down {
+  color: var(--down);
+}
+.sz-analysis-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.sz-analysis-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.sz-analysis-live.is-loading {
+  color: var(--gold);
+}
+.sz-analysis-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
+  animation: szAnalysisPulse 1.8s ease-in-out infinite;
+}
+@keyframes szAnalysisPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.sz-analysis-chart {
+  border: 1px solid var(--card-line);
+  border-radius: 22px;
+  background: var(--card);
+  overflow: hidden;
+}
+.sz-analysis-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--card-line);
+}
+.sz-analysis-chart-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+.sz-analysis-chart-head span {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.sz-tv-wrap {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  background: var(--card);
+}
+.sz-tv-host {
+  width: 100%;
+  height: 100%;
+}
+.sz-tv-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  font-size: 0.86rem;
+}
+.sz-tv-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-top-color: var(--gold);
+  animation: szTvSpin 0.8s linear infinite;
+}
+@keyframes szTvSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sz-tv-retry {
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(
+    100deg,
+    var(--gold),
+    color-mix(in srgb, var(--gold) 55%, #f3d27f)
+  );
+}
+:root[data-theme="dark"] .sz-tv-retry {
+  color: #1b1406;
+}
+.sz-analysis-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+@media (max-width: 1023px) {
+  .sz-tv-wrap {
+    height: 500px;
+  }
+}
+@media (max-width: 640px) {
+  .sz-analysis-meta {
+    align-items: flex-start;
+  }
+  .sz-tv-wrap {
+    height: 460px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sz-analysis-live i,
+  .sz-tv-spinner {
+    animation: none;
+  }
+}
+
 /* ---------- Scrollbars ---------- */
 * {
   scrollbar-width: thin;
