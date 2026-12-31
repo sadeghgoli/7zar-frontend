@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FaCoins, FaHistory, FaArrowUp, FaArrowDown, FaExchangeAlt } from "react-icons/fa";
+import { FaCoins, FaHistory, FaArrowUp, FaArrowDown, FaExchangeAlt, FaExclamationTriangle, FaBell, FaCheck } from "react-icons/fa";
 import { BsCoin } from "react-icons/bs";
 import { IoWalletOutline } from "react-icons/io5";
 import Link from "next/link";
@@ -64,6 +64,26 @@ export default function WalletPage() {
         run();
     }, [token, user?.id]);
 
+    const markNotificationsRead = async () => {
+        if (!token || !user?.id || !dashboard?.unreadNotifications) return;
+        try {
+            const res = await fetch(`/api/users/${user.id}/notifications/read`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            });
+            if (res.ok) {
+                setDashboard((prev) => prev ? {
+                    ...prev,
+                    unreadNotifications: 0,
+                    notifications: (prev.notifications || []).map((n) => ({
+                        ...n,
+                        readAt: n.readAt || new Date().toISOString(),
+                    })),
+                } : prev);
+            }
+        } catch {}
+    };
+
 
     return (
         <div className="space-y-6">
@@ -83,6 +103,73 @@ export default function WalletPage() {
                     </Link>
                 </div>
             </div>
+
+            {/* Wallet alerts */}
+            {Array.isArray(dashboard?.walletAlerts) && dashboard.walletAlerts.length > 0 && (
+                <div className="space-y-3">
+                    {dashboard.walletAlerts.map((alert, idx) => (
+                        <div
+                            key={`${alert.type || 'alert'}-${idx}`}
+                            className={`rounded-xl border p-4 flex items-start gap-3 ${
+                                alert.severity === 'danger'
+                                    ? 'bg-red-50 border-red-200 text-red-800'
+                                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                            }`}
+                        >
+                            <FaExclamationTriangle className="mt-1 text-lg shrink-0" />
+                            <div>
+                                <div className="font-bold mb-1">{alert.title}</div>
+                                <p className="text-sm leading-6">{alert.message}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {/* In-app notifications */}
+            {Array.isArray(dashboard?.notifications) && dashboard.notifications.length > 0 && (
+                <div className="bg-white border border-slate-100 rounded-xl p-5 shadow-sm">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <h2 className="text-lg font-bold flex items-center gap-2">
+                            <FaBell className="text-[#b47d27]" />
+                            اطلاع‌رسانی‌ها
+                            {dashboard.unreadNotifications > 0 && (
+                                <span className="text-xs bg-red-500 text-white rounded-full px-2 py-0.5">
+                                    {formatNumber(dashboard.unreadNotifications)} جدید
+                                </span>
+                            )}
+                        </h2>
+                        {dashboard.unreadNotifications > 0 && (
+                            <button
+                                type="button"
+                                onClick={markNotificationsRead}
+                                className="text-xs text-[#b47d27] hover:underline flex items-center gap-1"
+                            >
+                                <FaCheck />
+                                علامت‌گذاری همه به‌عنوان خوانده‌شده
+                            </button>
+                        )}
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                        {dashboard.notifications.slice(0, 5).map((n) => (
+                            <div key={n.id} className="py-3 first:pt-0 last:pb-0">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-start gap-2">
+                                        {!n.readAt && <span className="inline-block w-2 h-2 rounded-full bg-red-500 mt-2 shrink-0"></span>}
+                                        <div>
+                                            <div className="font-bold text-sm">{n.title}</div>
+                                            <p className="text-sm text-slate-600 mt-1 leading-6">{n.message}</p>
+                                        </div>
+                                    </div>
+                                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                                        {new Date(n.createdAt).toLocaleString('fa-IR')}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
             
             {/* Wallet tabs */}
             <div className="flex border-b">
